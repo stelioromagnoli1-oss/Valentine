@@ -47,15 +47,18 @@ Apri il link, entra con Google, poi **Condividi → Aggiungi a Home** (iPhone) o
   solo quello che c'è, diviso per ripiani (🟡 alone giallo = sta finendo). Sull'anta chiusa il post-it dice cosa manca.
   Sotto ci sono tre elenchi: 🔴 **Mancano**, 🟡 **Stanno finendo**, 🟢 **Ci sono**, con `+` / `−` e 🛒 per metterli
   in lista ("Tutti in lista" li aggiunge tutti insieme). Tocca un prodotto per modificarlo, il **+ rosa** per aggiungerne uno.
-- **💡 Suggerimenti**: oltre 250 ricette divise per categoria (colazione, primi, secondi, contorni, snack, dolci…),
-  con dosi per 2 persone (si possono cambiare). Prima compaiono quelle per cui avete già gli ingredienti;
-  i filtri "Puoi farle ora", "Manca poco", "Veloci" e "Preferite" (❤️, condivise tra voi due) aiutano a scegliere,
-  🎲 ne propone una a caso. Nella ricetta sono già spuntati gli ingredienti che mancano: **Metti in lista** li aggiunge
-  alla spesa con le quantità (e se un ingrediente è già in lista le quantità si sommano).
+- **💡 Suggerimenti**: più di 400 ricette divise per categoria (colazione, primi, secondi, contorni, snack, dolci…),
+  con dosi per 2 persone (si possono cambiare). Prima compaiono quelle per cui avete già gli ingredienti.
+  Filtri: "Puoi farle ora", "Manca poco", "🌀 Friggitrice ad aria", "📱 Virali sui social", "Veloci", "Preferite"
+  (❤️, condivise tra voi due). Il 🎲 chiede prima la categoria e poi pesca una ricetta; dentro la ricetta il 🎲
+  ne pesca un'altra dello stesso tipo. Nella ricetta sono già spuntati gli ingredienti che mancano: **Metti in lista**
+  li aggiunge alla spesa con le quantità (se un ingrediente è già in lista le quantità si sommano).
+- Ogni sezione ha il suo colore: rosa Spesa, azzurro Frigo, caramello Dispensa, verde acqua Casa, lilla Suggerimenti.
 - Quasi ogni azione ha **Annulla** nel messaggio in basso. Quando l'altra persona cambia qualcosa compare
   un avviso ("💕 Michelle ha comprato il latte").
 - L'elenco dei prodotti suggeriti è in `spesa/products.js`, le ricette in `spesa/recipes.js`
-  (il formato è spiegato in cima al file: per aggiungerne una basta scriverla lì).
+  (il formato è spiegato in cima al file: per aggiungerne una basta scriverla lì; `af` = friggitrice ad aria,
+  `tt` = virale sui social).
 
 > Nota: i valori in `config.js` non sono segreti (Firebase è fatto così), quindi va bene anche se
 > il repository è pubblico. La sicurezza la fanno le regole di Firestore.

@@ -15,7 +15,7 @@ Scarola, Riccia, Cicoria, Catalogna, Puntarelle, Spinaci, Spinaci novelli, Bieto
 Cavolo verza, Cavolo nero, Cavolo rosso, Cavolfiore, Broccoli, Cime di rapa, Cavolini di Bruxelles, Carciofi,
 Asparagi, Asparagi verdi, Asparagi bianchi, Fagiolini, Taccole, Piselli freschi, Fave fresche, Mais dolce,
 Funghi, Funghi champignon, Funghi porcini, Funghi cardoncelli, Funghi shiitake, Barbabietole, Rape, Ravanelli,
-Topinambur, Zenzero, Germogli di soia, Avocado, Olive fresche, Mix per minestrone, Verdure grigliate, Soffritto pronto`,
+Topinambur, Zenzero, Germogli di soia, Avocado, Olive fresche, Mix per minestrone, Verdure grigliate, Soffritto pronto, Pannocchie, Friarielli`,
 
   erbe: `
 Basilico, Prezzemolo, Rosmarino, Salvia, Timo, Origano, Origano secco, Menta, Maggiorana, Alloro, Erba cipollina,
@@ -67,7 +67,7 @@ Marmellata di arance, Miele, Miele di acacia, Miele millefiori, Crema di nocciol
 Burro di arachidi, Sciroppo d'acero, Cioccolato, Cioccolato al latte, Cioccolato fondente, Cioccolato bianco,
 Cioccolato alle nocciole, Cioccolatini, Ovetti di cioccolato, Caramelle, Caramelle gommose, Liquirizia, Chewing gum,
 Gelato, Gelato in vaschetta, Ghiaccioli, Coni gelato, Budino, Budino al cioccolato, Panna cotta, Tiramisù, Gelatina,
-Panettone, Pandoro, Colomba, Torrone, Pandistelle, Amaretti, Cantucci, Meringhe, Barrette ai cereali, Barrette proteiche`,
+Panettone, Pandoro, Colomba, Torrone, Pandistelle, Amaretti, Cantucci, Meringhe, Barrette ai cereali, Barrette proteiche, Caramello`,
 
   latticini: `
 Latte, Latte intero, Latte parzialmente scremato, Latte scremato, Latte fresco, Latte UHT, Latte a lunga conservazione,
@@ -84,13 +84,13 @@ Ricotta, Ricotta di pecora, Ricotta salata, Mascarpone, Stracchino, Crescenza, R
 Formaggio spalmabile, Fiocchi di latte, Primo sale, Scamorza, Scamorza affumicata, Provola, Provola affumicata,
 Provolone, Caciocavallo, Fontina, Asiago, Montasio, Emmental, Gruyère, Edamer, Gouda, Taleggio, Gorgonzola,
 Gorgonzola dolce, Gorgonzola piccante, Brie, Camembert, Feta, Halloumi, Sottilette, Fette di formaggio, Squacquerone,
-Quartirolo, Caprino, Tomino, Castelmagno, Bitto`,
+Quartirolo, Caprino, Tomino, Castelmagno, Bitto, Cheddar`,
 
   salumi: `
 Prosciutto cotto, Prosciutto crudo, Prosciutto di Parma, Prosciutto San Daniele, Speck, Bresaola, Mortadella,
 Salame, Salame Milano, Salame Napoli, Salame piccante, Salamino, Spianata, Coppa, Capocollo, Lonza, Pancetta,
 Pancetta a cubetti, Pancetta affumicata, Guanciale, Lardo, Fesa di tacchino, Petto di pollo a fette, Porchetta,
-Cotechino, Zampone, Wurstel, Wurstel di pollo, Nduja, Culatello`,
+Cotechino, Zampone, Wurstel, Wurstel di pollo, Nduja, Culatello, Strutto`,
 
   carne: `
 Carne, Carne macinata, Macinato di manzo, Macinato misto, Macinato di pollo, Manzo, Bistecca, Fiorentina, Tagliata,
@@ -100,13 +100,13 @@ Maiale, Braciole di maiale, Costine di maiale, Lonza di maiale, Filetto di maial
 Salamella, Pollo, Pollo intero, Petto di pollo, Fettine di pollo, Cosce di pollo, Sovracosce di pollo, Ali di pollo,
 Fusi di pollo, Bocconcini di pollo, Cotolette di pollo, Crocchette di pollo, Nuggets di pollo, Tacchino, Petto di tacchino,
 Fesa di tacchino fresca, Agnello, Costolette d'agnello, Coniglio, Anatra, Faraona, Cotolette, Involtini, Spiedini,
-Fegato, Trippa`,
+Fegato, Trippa, Arrosticini`,
 
   pesce: `
 Pesce, Salmone, Salmone fresco, Salmone affumicato, Tonno fresco, Pesce spada, Merluzzo, Baccalà, Stoccafisso,
 Orata, Branzino, Spigola, Trota, Sogliola, Platessa, Nasello, Halibut, Sgombro, Alici, Acciughe, Sardine, Cernia,
 Rombo, Dentice, Gamberi, Gamberetti, Mazzancolle, Scampi, Calamari, Totani, Seppie, Polpo, Moscardini, Cozze, Vongole,
-Fasolari, Ostriche, Capesante, Granchio, Surimi, Bastoncini di pesce, Filetti di merluzzo, Frittura di pesce`,
+Fasolari, Ostriche, Capesante, Granchio, Surimi, Bastoncini di pesce, Filetti di merluzzo, Frittura di pesce, Bastoncini di surimi, Gamberoni`,
 
   surgelati: `
 Surgelati, Pizza surgelata, Piselli surgelati, Spinaci surgelati, Fagiolini surgelati, Minestrone surgelato,
@@ -122,7 +122,7 @@ Carne in scatola, Legumi, Fagioli, Fagioli borlotti, Fagioli cannellini, Fagioli
 Lenticchie rosse, Piselli in scatola, Fave secche, Lupini, Edamame, Soia, Mais in scatola, Olive, Olive verdi,
 Olive nere, Olive taggiasche, Capperi, Carciofini sott'olio, Funghi sott'olio, Sottaceti, Cetriolini, Giardiniera,
 Pomodori secchi, Peperoni sott'olio, Melanzane sott'olio, Brodo, Brodo granulare, Dado, Dado vegetale, Dado di carne,
-Brodo vegetale pronto, Zuppa pronta, Vellutata, Minestra, Purè istantaneo, Hummus, Tofu, Tempeh, Seitan, Burger vegetale`,
+Brodo vegetale pronto, Zuppa pronta, Vellutata, Minestra, Purè istantaneo, Hummus, Tofu, Tempeh, Seitan, Burger vegetale, Alghe nori`,
 
   condimenti: `
 Olio extravergine di oliva, Olio di oliva, Olio di semi, Olio di semi di girasole, Olio di arachidi, Olio di mais,
@@ -131,14 +131,14 @@ Glassa di aceto balsamico, Sale, Sale fino, Sale grosso, Sale iodato, Sale rosa,
 Peperoncino, Peperoncino secco, Paprika, Paprika dolce, Paprika affumicata, Curry, Curcuma, Cumino, Cannella,
 Noce moscata, Chiodi di garofano, Zafferano, Vaniglia, Vanillina, Semi di finocchio, Semi di sesamo, Semi di chia,
 Semi di lino, Semi di girasole, Semi di zucca, Spezie, Ketchup, Maionese, Senape, Salsa barbecue, Salsa di soia,
-Salsa tonnata, Salsa rosa, Salsa yogurt, Tabasco, Salsa worcester, Guacamole, Tahina, Pinoli`,
+Salsa tonnata, Salsa rosa, Salsa yogurt, Tabasco, Salsa worcester, Guacamole, Tahina, Pinoli, Aglio in polvere, Sriracha, Aceto di riso, Olio di sesamo, Succo di limone`,
 
   cucina: `
 Farina, Farina 00, Farina 0, Farina integrale, Farina manitoba, Farina di riso, Farina di farro, Farina di ceci,
 Farina di mandorle, Farina per pizza, Fecola di patate, Amido di mais, Maizena, Lievito, Lievito di birra,
 Lievito di birra secco, Lievito per dolci, Bicarbonato, Zucchero, Zucchero semolato, Zucchero di canna, Zucchero a velo,
 Dolcificante, Stevia, Cacao amaro, Gocce di cioccolato, Codette colorate, Colla di pesce, Pasta sfoglia, Pasta brisé,
-Pasta frolla, Pasta per pizza, Pasta fillo, Latte condensato, Uvetta, Canditi, Panna vegetale`,
+Pasta frolla, Pasta per pizza, Pasta fillo, Latte condensato, Uvetta, Canditi, Panna vegetale, Pasta kataifi, Cocco rapé, Lievito istantaneo per salati`,
 
   frutta_secca_snack: `
 Frutta secca, Noci, Nocciole, Mandorle, Mandorle pelate, Pistacchi, Anacardi, Arachidi, Arachidi salate, Noci pecan,
@@ -155,7 +155,7 @@ Caffè, Caffè macinato, Caffè in grani, Caffè in capsule, Caffè in cialde, C
 Ginseng, Tè, Tè nero, Tè verde, Tè in bustine, Camomilla, Tisana, Infuso, Cioccolata calda, Cacao solubile,
 Birra, Birra in bottiglia, Birra in lattina, Birra analcolica, Vino, Vino rosso, Vino bianco, Vino rosato, Prosecco,
 Spumante, Champagne, Lambrusco, Aperol, Campari, Spritz, Gin, Vodka, Rum, Whisky, Limoncello, Amaro, Grappa, Martini,
-Vermouth, Liquore, Sciroppo per bibite`,
+Vermouth, Liquore, Sciroppo per bibite, Matcha`,
 
   bambini: `
 Omogeneizzati, Latte in polvere, Pappe, Crema di riso, Merende per bambini`,
@@ -240,6 +240,7 @@ const CAT_EMOJI = {
 };
 // parole chiave → icona più precisa (l'ordine conta: le più specifiche prima)
 const KW = [
+  [/^pannocchi/, "🌽"],
   [/^(pastiglie lavastoviglie|capsule lavatrice|sale lavastoviglie|gel lavastoviglie|detersivo lavastoviglie)/, "🫧"],
   [/^(detersivo|detergente|sgrassatore|candeggina|anticalcare|ammorbidente|brillantante|igienizzante|smacchiatore|disincrostante)/, "🧴"],
   [/^(carta igienica|rotoloni|carta da cucina|fazzolett|tovaglioli)/, "🧻"],
@@ -250,7 +251,7 @@ const KW = [
   [/^lampadin/, "💡"], [/^(pile|batterie)/, "🔋"], [/^(cerotti|garze)/, "🩹"], [/^termometro/, "🌡️"],
   [/^(tachipirina|paracetamolo|ibuprofene|aspirina|moment|oki|antistaminico|vitamine|integratori|magnesio|fermenti)/, "💊"],
   [/gatt/, "🐱"], [/\bcani\b/, "🐶"], [/^(crema (viso|mani|corpo|solare)|deodorante|profumo|lacca)/, "🧴"],
-  [/^ghiaccio/, "🧊"], [/^patat/, "🥔"], [/^(cipoll|scalogn|porri)/, "🧅"], [/^aglio/, "🧄"], [/^carot/, "🥕"],
+  [/^ghiaccio/, "🧊"], [/^(sriracha|tabasco)/, "🌶️"], [/^matcha/, "🍵"], [/^alghe/, "🍙"], [/^patat/, "🥔"], [/^(cipoll|scalogn|porri)/, "🧅"], [/^aglio/, "🧄"], [/^carot/, "🥕"],
   [/^pomodor/, "🍅"], [/^melanzan/, "🍆"], [/^peperoncin/, "🌶️"], [/^(peperon|friggitell)/, "🫑"], [/^mais/, "🌽"],
   [/^(broccol|cavol|cime di rapa)/, "🥦"], [/^fungh/, "🍄"], [/^(cetriol|zucchin)/, "🥒"], [/^zucca/, "🎃"],
   [/^(insalata|lattuga|rucola|radicchio|valeriana|songino|spinaci|bietole|scarola|indivia|cicoria|riccia)/, "🥬"],

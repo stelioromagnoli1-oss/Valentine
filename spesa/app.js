@@ -8,9 +8,9 @@ import {
   deleteDoc, onSnapshot, serverTimestamp, getDoc, writeBatch, arrayUnion, arrayRemove,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 // "?v=N": quando cambi il codice aumenta N qui e in index.html, così i telefoni scaricano subito la versione nuova
-import { firebaseConfig, ALLOWED_EMAILS } from "./config.js?v=7";
-import { PRODUCTS, POPULAR, emojiFor, productInfo } from "./products.js?v=7";
-import { RECIPES, CATEGORIES } from "./recipes.js?v=7";
+import { firebaseConfig, ALLOWED_EMAILS } from "./config.js?v=8";
+import { PRODUCTS, POPULAR, emojiFor, productInfo } from "./products.js?v=8";
+import { RECIPES, CATEGORIES, TAGS } from "./recipes.js?v=8";
 
 // ---------- Sezioni ----------
 const PLACES = {
@@ -341,6 +341,11 @@ function notifyPartner(snap, old) {
 function setTab(t) {
   if (t === tab) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   tab = t;
+  document.body.dataset.tab = t;   // ogni sezione ha il suo colore
+  requestAnimationFrame(() => {
+    const c = getComputedStyle(document.body).getPropertyValue("--accent").trim();
+    if (c) document.querySelector('meta[name="theme-color"]').setAttribute("content", c);
+  });
   $("search").value = "";
   document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === t));
   const inv = INV_TABS.includes(t);
@@ -355,7 +360,7 @@ function setTab(t) {
     $("search").placeholder = `Cerca ${PLACES[t].in}…`;
     $("cab").dataset.place = t;
     setDoor(false, true);
-    setTimeout(() => { if (tab === t) setDoor(true); }, reduced ? 0 : 380);  // le ante si aprono da sole
+    setTimeout(() => { if (tab === t) setDoor(true); }, reduced ? 0 : 150);  // le ante si aprono da sole
   }
   haptic(5);
   render();
@@ -450,7 +455,7 @@ function setDoor(open, instant) {
   cab.classList.toggle("open", open);
   if (open && !instant && !reduced) {
     cab.classList.remove("fresh"); void cab.offsetWidth; cab.classList.add("fresh");
-    clearTimeout(setDoor.t); setDoor.t = setTimeout(() => cab.classList.remove("fresh"), 1800);
+    clearTimeout(setDoor.t); setDoor.t = setTimeout(() => cab.classList.remove("fresh"), 1400);
   }
   $("cabHint").textContent = open ? "Tocca un prodotto per cambiarlo · tocca un'anta per chiudere" : "Tocca le ante per aprire 👆";
 }
@@ -920,8 +925,10 @@ $("eDelete").onclick = () => {
 // ---------- Suggerimenti: ricette ----------
 const CAT = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
 const R_FILTERS = [
-  ["all", "✨ Tutte"], ["can", "✅ Puoi farle ora"], ["almost", "🤏 Manca poco"], ["fast", "⚡ Veloci"], ["fav", "❤️ Preferite"],
+  ["all", "✨ Tutte"], ["can", "✅ Puoi farle ora"], ["almost", "🤏 Manca poco"], ["af", "🌀 Friggitrice ad aria"],
+  ["tt", "📱 Virali sui social"], ["fast", "⚡ Veloci"], ["fav", "❤️ Preferite"],
 ];
+const tagBadges = (r) => r.tags.map((t) => `<span class="r-tag t-${t}">${TAGS[t].emoji} ${TAGS[t].name}</span>`).join("");
 
 // il prodotto di casa che corrisponde a un ingrediente (anche "Parmigiano" ↔ "Parmigiano Reggiano")
 function matchItem(ing) {
@@ -986,6 +993,7 @@ function renderIdee() {
     if (rFilter === "almost" && !(sc.missing >= 1 && sc.missing <= 2)) return false;
     if (rFilter === "fast" && r.min > 20) return false;
     if (rFilter === "fav" && !favs.has(r.id)) return false;
+    if (TAGS[rFilter] && !r.tags.includes(rFilter)) return false;
     if (q && !norm(r.name).includes(q) && !r.ingredients.some((i) => i.alts.some((a) => norm(a).includes(q)))) return false;
     return true;
   }).sort((a, b) => a.sc.missing - b.sc.missing || a.idx - b.idx);
@@ -1003,6 +1011,7 @@ function renderIdee() {
       <span class="r-emoji">${r.emoji}</span>
       <span class="r-name">${esc(r.name)}</span>
       <span class="r-meta">⏱ ${r.min} min · ${c.emoji} ${esc(c.name)}</span>
+      ${r.tags.length ? `<span class="r-tags">${r.tags.map((t) => `<span class="r-tag t-${t}">${TAGS[t].emoji}</span>`).join("")}</span>` : ""}
       <span class="r-bar"><i style="width:${pct}%"></i></span>
       <span class="r-have">${label}</span>
     </button>`;
@@ -1023,20 +1032,58 @@ document.addEventListener("click", (e) => {
   } else if (card) openRecipe(RECIPES.find((r) => r.id === card.dataset.recipe));
 });
 
-// 🎲 "Cosa cuciniamo?": una a caso, meglio se avete già gli ingredienti
+// 🎲 "Cosa cuciniamo?": prima scegli la categoria, poi il dado pesca (meglio se avete già gli ingredienti)
+let diceKey = null;
+const DICE_EXTRA = [["all", "🎲", "Qualsiasi"], ["af", "🌀", "Friggitrice ad aria"], ["tt", "📱", "Virali"], ["fast", "⚡", "Veloci"]];
+function dicePool(key, onlyHave) {
+  let pool = RECIPES.filter((r) => key === "all" || r.cat === key || r.tags.includes(key) || (key === "fast" && r.min <= 20));
+  if (onlyHave) {
+    const near = pool.filter((r) => recipeScore(r).missing <= 2);
+    if (near.length) pool = near; else toast("Con quello che avete non c'è niente qui: pesco tra tutte 🤷");
+  }
+  return pool;
+}
+function pickWeighted(pool, avoid) {
+  const list = pool.length > 1 ? pool.filter((r) => r !== avoid) : pool;
+  const w = list.map((r) => { const s = recipeScore(r); return 1 + (s.total ? (s.have / s.total) * 4 : 0); });
+  let x = Math.random() * w.reduce((a, b) => a + b, 0);
+  return list.find((_, i) => (x -= w[i]) <= 0) || list[0];
+}
 $("diceBtn").onclick = () => {
-  const pool = renderIdee.list?.length ? renderIdee.list : RECIPES;
-  const weights = pool.map((r) => { const s = recipeScore(r); return 1 + (s.total ? (s.have / s.total) * 4 : 0); });
-  let x = Math.random() * weights.reduce((a, b) => a + b, 0);
-  const r = pool.find((_, i) => (x -= weights[i]) <= 0) || pool[0];
-  const d = $("diceBtn");
-  d.classList.remove("roll"); void d.offsetWidth; d.classList.add("roll");
+  $("diceGrid").innerHTML = DICE_EXTRA.map(([k, e, n]) => `<button type="button" class="dice-opt ${k === "all" ? "wide" : ""}" data-dice="${k}"><span>${e}</span>${n}</button>`)
+    .concat(CATEGORIES.map((c) => `<button type="button" class="dice-opt" data-dice="${c.id}" style="--h:${c.h}"><span>${c.emoji}</span>${esc(c.name)}</button>`)).join("");
+  $("diceBig").textContent = "🎲";
+  $("diceBig").classList.remove("rolling");
+  openSheet("diceSheet");
+};
+$("diceGrid").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-dice]");
+  if (!b || $("diceBig").classList.contains("rolling")) return;
+  diceKey = b.dataset.dice;
+  const pool = dicePool(diceKey, $("diceHave").checked);
+  const r = pickWeighted(pool);
+  const big = $("diceBig");
+  big.classList.add("rolling");
   haptic(20);
-  setTimeout(() => openRecipe(r), reduced ? 0 : 550);
+  if (reduced) { $("diceSheet").close(); openRecipe(r, true); return; }
+  let n = 0;
+  const spin = setInterval(() => { big.textContent = pool[Math.floor(Math.random() * pool.length)].emoji; if (++n > 7) clearInterval(spin); }, 60);
+  setTimeout(() => { clearInterval(spin); big.textContent = r.emoji; }, 520);
+  setTimeout(() => { big.classList.remove("rolling"); $("diceSheet").close(); openRecipe(r, true); }, 700);
+});
+// dentro la ricetta: 🎲 un'altra della stessa categoria
+$("rReroll").onclick = () => {
+  if (!diceKey) return;
+  const r = pickWeighted(dicePool(diceKey, $("diceHave").checked), shownRecipe);
+  const b = $("rReroll");
+  b.classList.remove("roll"); void b.offsetWidth; b.classList.add("roll");
+  haptic(15);
+  openRecipe(r, true);
 };
 
-function openRecipe(r) {
+function openRecipe(r, fromDice) {
   if (!r) return;
+  if (!fromDice) diceKey = null;
   shownRecipe = r;
   $("rServ").value = 2;
   // preselezionati: quello che è finito o che non segnate (tranne sale, olio & co.)
@@ -1046,7 +1093,7 @@ function openRecipe(r) {
   });
   $("rSteps").innerHTML = r.steps.map((s, i) => `<li data-stepi="${i}"><span class="sn">${i + 1}</span><span>${esc(s)}</span></li>`).join("");
   renderRecipeSheet();
-  openSheet("recipeSheet");
+  if (!$("recipeSheet").open) openSheet("recipeSheet");
   $("recipeSheet").scrollTop = 0;
 }
 
@@ -1057,7 +1104,9 @@ function renderRecipeSheet() {
   const serv = Math.max(1, Math.round(num($("rServ").value, 2)));
   $("rEmoji").textContent = r.emoji;
   $("rTitle").textContent = r.name;
-  $("rMeta").textContent = `⏱ ${r.min} min · ${c.emoji} ${c.name}`;
+  $("rMeta").innerHTML = `⏱ ${r.min} min · ${c.emoji} ${esc(c.name)}` + (r.tags.length ? `<div class="r-tags">${tagBadges(r)}</div>` : "");
+  $("recipeSheet").style.setProperty("--h", c.h);
+  $("rReroll").classList.toggle("hidden", !diceKey);
   $("rFav").textContent = favs.has(r.id) ? "❤️" : "🤍";
   $("rFav").classList.toggle("on", favs.has(r.id));
   const sc = recipeScore(r);

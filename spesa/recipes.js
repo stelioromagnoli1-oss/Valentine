@@ -1,12 +1,18 @@
 // Ricette per i "Suggerimenti". Dosi per 2 persone.
 //
 // Formato di ogni ricetta (separate da una riga vuota):
-//   Nome | categoria | minuti | emoji | momento (p = pranzo, c = cena, pc = entrambi, vuoto = altro)
+//   Nome | categoria | minuti | emoji | momento (p = pranzo, c = cena, pc = entrambi, vuoto = altro) | etichette
+//   etichette (facoltative, separate da spazio): af = friggitrice ad aria, tt = virale sui social
 //   Ingrediente=quantità unità; Altro ingrediente=q.b.; ...
 //   - passaggio 1
 //   - passaggio 2
 // Un ingrediente può avere alternative separate da "|" (es. "Penne|Rigatoni=180 g"):
 // si mostra la prima, ma vale come "ce l'ho" anche se avete una delle altre.
+
+export const TAGS = {
+  af: { name: "Friggitrice ad aria", emoji: "🌀" },
+  tt: { name: "Virale sui social", emoji: "📱" },
+};
 
 export const CATEGORIES = [
   { id: "colazione", h: 42, name: "Colazione", emoji: "☀️" },
@@ -1722,6 +1728,933 @@ Farina 00=300 g; Burro=150 g; Zucchero=200 g; Uova=4 pz; Latte=500 ml; Amido di 
 - Cuoci la crema: latte, 2 tuorli, zucchero rimasto e amido finché si addensa.
 - Fodera la tortiera con frolla, versa la crema, copri con altra frolla e pinoli.
 - Cuoci a 180° per 45 minuti.
+
+Patatine in friggitrice ad aria | contorni | 25 | 🍟 | pc | af
+Patate=3 pz; Olio extravergine di oliva=1 cucchiaio; Paprika=q.b.; Sale=q.b.
+- Taglia le patate a bastoncini, sciacquale e asciugale benissimo.
+- Condiscile con olio e paprika.
+- Cuoci a 200° per 18-20 minuti scuotendo il cestello a metà. Sala alla fine.
+
+Patate dolci a spicchi | contorni | 25 | 🍠 | pc | af
+Patate dolci=2 pz; Olio extravergine di oliva=1 cucchiaio; Paprika affumicata|Paprika=1 cucchiaino; Rosmarino=q.b.; Sale=q.b.
+- Taglia le patate dolci a spicchi con la buccia.
+- Condisci con olio, paprika e rosmarino.
+- Cuoci a 190° per 18 minuti girandole a metà.
+
+Patate schiacciate croccanti | contorni | 35 | 🥔 | pc | af tt
+Patate novelle|Patate=500 g; Aglio=1 spicchio; Parmigiano Reggiano=30 g; Rosmarino=q.b.; Olio extravergine di oliva=2 cucchiai; Sale=q.b.
+- Lessa le patatine con la buccia per 15 minuti.
+- Schiacciale con il fondo di un bicchiere.
+- Condisci con olio, aglio, rosmarino e parmigiano.
+- Cuoci in friggitrice a 200° per 15 minuti finché i bordi sono croccanti.
+
+Patate hasselback | contorni | 40 | 🥔 | pc | af tt
+Patate=4 pz; Burro=30 g; Aglio=1 spicchio; Parmigiano Reggiano=20 g; Rosmarino=q.b.; Sale=q.b.
+- Incidi le patate a fettine sottili senza arrivare in fondo (aiutati con due bacchette ai lati).
+- Spennellale con burro fuso all'aglio e sale.
+- Cuoci a 180° per 30-35 minuti, spennellando ancora a metà, e completa con parmigiano.
+
+Ali di pollo croccanti | carne | 30 | 🍗 | pc | af
+Ali di pollo=800 g; Paprika=1 cucchiaino; Aglio in polvere|Aglio=q.b.; Lievito per dolci=1 cucchiaino; Olio extravergine di oliva=1 cucchiaio; Salsa barbecue|Miele=q.b.
+- Asciuga bene le ali e mescolale con spezie, sale e un cucchiaino di lievito (le rende croccanti).
+- Cuoci a 200° per 25 minuti girandole a metà.
+- Servile così o spennellate di salsa barbecue.
+
+Cosce di pollo alla paprika | carne | 30 | 🍗 | pc | af
+Sovracosce di pollo|Cosce di pollo=4 pz; Paprika affumicata|Paprika=1 cucchiaino; Aglio=1 spicchio; Limoni=1/2 pz; Olio extravergine di oliva=1 cucchiaio; Sale=q.b.
+- Marina il pollo con olio, paprika, aglio, limone e sale.
+- Cuoci a 190° per 25 minuti, pelle verso l'alto, girando a metà.
+- Lascia riposare 2 minuti prima di servire.
+
+Nuggets di pollo fatti in casa | carne | 25 | 🍗 | pc | af
+Petto di pollo=350 g; Uova=1 pz; Pangrattato=60 g; Corn flakes=40 g; Paprika=q.b.; Sale=q.b.; Ketchup|Maionese=q.b.
+- Taglia il pollo a bocconcini e passali nell'uovo.
+- Impanali con pangrattato e corn flakes tritati con paprika e sale.
+- Spruzza poco olio e cuoci a 200° per 12 minuti girandoli a metà.
+
+Pollo popcorn | carne | 25 | 🍿 | pc | af tt
+Petto di pollo=300 g; Yogurt bianco|Latte=125 g; Farina 00=50 g; Pangrattato=50 g; Paprika=1 cucchiaino; Aglio in polvere|Aglio=q.b.; Sale=q.b.
+- Taglia il pollo a cubetti piccoli e lascialo 10 minuti nello yogurt.
+- Passalo nel mix di farina, pangrattato e spezie.
+- Cuoci a 200° per 10-12 minuti scuotendo il cestello.
+
+Cotolette in friggitrice | carne | 20 | 🍗 | pc | af
+Fettine di pollo|Petto di pollo|Fettine di vitello=4 pz; Uova=1 pz; Pangrattato=80 g; Parmigiano Reggiano=20 g; Olio extravergine di oliva=1 cucchiaio; Limoni=1/2 pz
+- Passa le fettine nell'uovo e poi nel pangrattato con parmigiano.
+- Spennella con poco olio.
+- Cuoci a 200° per 10-12 minuti girandole a metà. Servi con limone.
+
+Polpette in friggitrice | carne | 25 | 🧆 | pc | af
+Carne macinata|Macinato misto=300 g; Uova=1 pz; Pangrattato=40 g; Parmigiano Reggiano=30 g; Prezzemolo=q.b.; Sale=q.b.
+- Impasta tutti gli ingredienti e forma delle polpette.
+- Disponile nel cestello senza sovrapporle.
+- Cuoci a 190° per 12-14 minuti girandole a metà.
+
+Hamburger in friggitrice | carne | 15 | 🍔 | pc | af
+Hamburger|Hamburger di manzo=2 pz; Panini per hamburger=2 pz; Sottilette=2 pz; Insalata|Lattuga=q.b.; Pomodori=1 pz; Ketchup|Maionese=q.b.
+- Cuoci gli hamburger a 190° per 10 minuti girandoli a metà.
+- Aggiungi la sottiletta sopra e cuoci ancora 1 minuto.
+- Scalda i panini 2 minuti e componi con insalata e pomodoro.
+
+Salsiccia e patate in friggitrice | carne | 30 | 🌭 | pc | af
+Salsiccia=4 pz; Patate=3 pz; Rosmarino=q.b.; Olio extravergine di oliva=1 cucchiaio; Sale=q.b.
+- Taglia le patate a cubetti e condiscile con olio, sale e rosmarino.
+- Cuoci a 200° per 10 minuti.
+- Aggiungi le salsicce bucherellate e cuoci altri 15 minuti mescolando a metà.
+
+Spiedini di pollo e peperoni | carne | 25 | 🍢 | pc | af
+Petto di pollo=300 g; Peperoni=1 pz; Cipolle rosse=1/2 pz; Paprika=q.b.; Olio extravergine di oliva=1 cucchiaio; Limoni=1/2 pz
+- Taglia pollo e verdure a cubetti e infilali sugli spiedini corti.
+- Condisci con olio, limone, paprika e sale.
+- Cuoci a 190° per 14 minuti girandoli a metà.
+
+Salmone soia e miele in friggitrice | pesce | 15 | 🍣 | pc | af
+Salmone fresco|Salmone=300 g; Salsa di soia=2 cucchiai; Miele=1 cucchiaio; Aglio=1 spicchio; Semi di sesamo=q.b.
+- Mescola soia, miele e aglio grattugiato e spennella il salmone.
+- Cuoci a 200° per 8-10 minuti.
+- Completa con sesamo e servi con riso o verdure.
+
+Gamberi impanati croccanti | pesce | 20 | 🍤 | pc | af
+Gamberi|Mazzancolle=300 g; Uova=1 pz; Pangrattato=60 g; Paprika=q.b.; Limoni=1/2 pz; Maionese=q.b.
+- Sguscia i gamberi lasciando la coda.
+- Passali nell'uovo e nel pangrattato con paprika.
+- Cuoci a 200° per 8 minuti girandoli a metà. Servi con maionese al limone.
+
+Calamari croccanti ad aria | pesce | 20 | 🦑 | pc | af
+Calamari=400 g; Semola|Farina 00=60 g; Pangrattato=30 g; Olio extravergine di oliva=1 cucchiaio; Limoni=1 pz; Sale=q.b.
+- Taglia i calamari ad anelli e asciugali bene.
+- Passali in semola e pangrattato e spruzza poco olio.
+- Cuoci a 200° per 8-10 minuti scuotendo il cestello. Sala e servi col limone.
+
+Bastoncini di merluzzo fatti in casa | pesce | 20 | 🐟 | pc | af
+Filetti di merluzzo|Merluzzo=350 g; Uova=1 pz; Pangrattato=70 g; Prezzemolo=q.b.; Limoni=1/2 pz; Sale=q.b.
+- Taglia il merluzzo a bastoncini.
+- Passali nell'uovo e nel pangrattato con prezzemolo.
+- Cuoci a 200° per 10 minuti girandoli a metà.
+
+Alici croccanti | pesce | 20 | 🐟 | pc | af
+Alici|Acciughe=400 g; Pangrattato=60 g; Pecorino=20 g; Prezzemolo=q.b.; Limoni=1/2 pz
+- Apri le alici a libro e togli la lisca.
+- Impanale con pangrattato, pecorino e prezzemolo.
+- Cuoci a 190° per 8 minuti e servi con limone.
+
+Filetti di merluzzo alle erbe | pesce | 20 | 🐟 | pc | af
+Filetti di merluzzo|Merluzzo=350 g; Pangrattato=40 g; Prezzemolo=q.b.; Aglio=1 spicchio; Limoni=1/2 pz; Olio extravergine di oliva=1 cucchiaio
+- Mescola pangrattato, prezzemolo, aglio tritato, scorza di limone e olio.
+- Copri i filetti con la panatura.
+- Cuoci a 190° per 10-12 minuti.
+
+Verdure miste croccanti | contorni | 20 | 🫑 | pc | af
+Zucchine=1 pz; Peperoni=1 pz; Melanzane=1 pz; Cipolle rosse=1/2 pz; Olio extravergine di oliva=1 cucchiaio; Origano=q.b.; Sale=q.b.
+- Taglia le verdure a pezzi simili.
+- Condiscile con olio, origano e sale.
+- Cuoci a 200° per 15 minuti mescolando a metà.
+
+Cavolfiore croccante alla paprika | contorni | 25 | 🥦 | pc | af
+Cavolfiore=1 pz; Paprika affumicata|Paprika=1 cucchiaino; Parmigiano Reggiano=20 g; Olio extravergine di oliva=1 cucchiaio; Sale=q.b.
+- Dividi il cavolfiore in cimette.
+- Condisci con olio, paprika, sale e parmigiano.
+- Cuoci a 190° per 18 minuti scuotendo a metà.
+
+Broccoli croccanti al parmigiano | contorni | 15 | 🥦 | pc | af
+Broccoli=400 g; Parmigiano Reggiano=30 g; Aglio=1 spicchio; Olio extravergine di oliva=1 cucchiaio; Sale=q.b.
+- Dividi i broccoli in cimette piccole.
+- Condisci con olio, aglio tritato e sale.
+- Cuoci a 190° per 10 minuti, aggiungi parmigiano e cuoci altri 2 minuti.
+
+Cavolini di Bruxelles croccanti | contorni | 20 | 🥬 | pc | af tt
+Cavolini di Bruxelles=400 g; Olio extravergine di oliva=1 cucchiaio; Aceto balsamico|Glassa di aceto balsamico=q.b.; Miele=1 cucchiaino; Sale=q.b.
+- Taglia i cavolini a metà.
+- Condiscili con olio e sale.
+- Cuoci a 190° per 15 minuti e completa con glassa balsamica e miele.
+
+Chips di zucchine | salati | 20 | 🥒 | | af
+Zucchine=2 pz; Parmigiano Reggiano=30 g; Pangrattato=30 g; Olio extravergine di oliva=1 cucchiaio; Sale=q.b.
+- Taglia le zucchine a rondelle sottili e asciugale.
+- Condiscile con olio e passale in pangrattato e parmigiano.
+- Cuoci a 190° per 12 minuti in un solo strato.
+
+Melanzane impanate | contorni | 25 | 🍆 | pc | af
+Melanzane=1 pz; Uova=1 pz; Pangrattato=70 g; Parmigiano Reggiano=20 g; Origano=q.b.; Sale=q.b.
+- Affetta la melanzana a rondelle di mezzo centimetro.
+- Passale nell'uovo e nel pangrattato con parmigiano e origano.
+- Cuoci a 190° per 12-14 minuti girandole a metà.
+
+Ceci croccanti speziati | salati | 20 | 🫘 | | af
+Ceci=240 g; Paprika=1 cucchiaino; Cumino=q.b.; Olio extravergine di oliva=1 cucchiaio; Sale=q.b.
+- Scola, sciacqua e asciuga benissimo i ceci.
+- Condiscili con olio, spezie e sale.
+- Cuoci a 200° per 15 minuti scuotendo spesso. Si induriscono raffreddando.
+
+Chips di cavolo nero | salati | 15 | 🥬 | | af tt
+Cavolo nero=200 g; Olio extravergine di oliva=1 cucchiaio; Parmigiano Reggiano|Paprika=q.b.; Sale=q.b.
+- Elimina la costa centrale e spezza le foglie.
+- Massaggiale con olio e sale.
+- Cuoci a 160° per 6-8 minuti finché sono croccanti, con parmigiano o paprika.
+
+Mozzarella sticks | salati | 20 | 🧀 | | af
+Mozzarella per pizza|Mozzarella=200 g; Uova=1 pz; Pangrattato=80 g; Farina 00=30 g; Origano=q.b.; Passata di pomodoro=q.b.
+- Taglia la mozzarella ben asciutta a bastoncini e congelali 30 minuti.
+- Passali in farina, uovo e pangrattato due volte.
+- Cuoci a 200° per 6-7 minuti. Servi con passata calda all'origano.
+
+Anelli di cipolla | salati | 25 | 🧅 | | af
+Cipolle bianche|Cipolle=2 pz; Uova=1 pz; Farina 00=40 g; Pangrattato=80 g; Paprika=q.b.; Sale=q.b.
+- Taglia le cipolle ad anelli spessi e separali.
+- Passali in farina, uovo e pangrattato con paprika.
+- Cuoci a 200° per 10 minuti girandoli a metà.
+
+Funghi ripieni | salati | 25 | 🍄 | | af
+Funghi champignon=12 pz; Pangrattato=40 g; Parmigiano Reggiano=30 g; Aglio=1 spicchio; Prezzemolo=q.b.; Olio extravergine di oliva=1 cucchiaio
+- Togli i gambi ai funghi e tritali con aglio e prezzemolo.
+- Mescola con pangrattato, parmigiano e olio e riempi le cappelle.
+- Cuoci a 180° per 12 minuti.
+
+Crocchette di patate ad aria | salati | 40 | 🥔 | | af
+Patate=500 g; Uova=1 pz; Parmigiano Reggiano=40 g; Pangrattato=70 g; Noce moscata=q.b.; Sale=q.b.
+- Lessa e schiaccia le patate, impastale con uovo, parmigiano e noce moscata.
+- Forma le crocchette e passale nel pangrattato.
+- Spruzza poco olio e cuoci a 200° per 15 minuti girandole a metà.
+
+Falafel in friggitrice | veg | 30 | 🧆 | pc | af
+Ceci=400 g; Cipolle=1/2 pz; Aglio=1 spicchio; Prezzemolo=q.b.; Cumino=1 cucchiaino; Farina di ceci|Farina 00=3 cucchiai; Yogurt greco=150 g
+- Frulla ceci, cipolla, aglio, prezzemolo e cumino; aggiungi la farina.
+- Forma delle palline leggermente schiacciate e spennellale d'olio.
+- Cuoci a 190° per 14 minuti. Servi con yogurt salato al limone.
+
+Tofu croccante | veg | 25 | 🥢 | pc | af
+Tofu=250 g; Salsa di soia=2 cucchiai; Amido di mais|Maizena=1 cucchiaio; Paprika=q.b.; Riso basmati|Riso=150 g
+- Strizza il tofu, tagliatelo a cubetti e marinalo nella soia 10 minuti.
+- Passalo nell'amido con la paprika.
+- Cuoci a 200° per 15 minuti scuotendo. Servi con riso.
+
+Frittata in friggitrice | veg | 20 | 🍳 | pc | af
+Uova=4 pz; Zucchine|Spinaci=1 pz; Parmigiano Reggiano=30 g; Latte=2 cucchiai; Sale=q.b.
+- Sbatti le uova con latte, parmigiano, sale e la verdura tagliata fine.
+- Versa in una teglietta che entra nel cestello, unta o con carta forno.
+- Cuoci a 170° per 14-16 minuti.
+
+Uova sode perfette | veg | 15 | 🥚 | pc | af
+Uova=4 pz; Sale=q.b.; Pepe=q.b.
+- Metti le uova direttamente nel cestello.
+- Cuoci a 150° per 13 minuti (11 per il tuorlo morbido).
+- Raffreddale subito in acqua e ghiaccio e sgusciale.
+
+Gnocchi croccanti | primi | 20 | 🥔 | pc | af tt
+Gnocchi di patate|Gnocchi=500 g; Olio extravergine di oliva=1 cucchiaio; Parmigiano Reggiano=30 g; Passata di pomodoro|Pesto=200 g; Basilico=q.b.
+- Condisci gli gnocchi crudi con olio.
+- Cuoci a 200° per 12-14 minuti scuotendo finché sono dorati.
+- Servili con sugo caldo o pesto e parmigiano.
+
+Pasta chips | salati | 25 | 🍝 | | af tt
+Farfalle|Penne|Fusilli=150 g; Parmigiano Reggiano=30 g; Olio extravergine di oliva=1 cucchiaio; Paprika|Aglio in polvere=q.b.; Passata di pomodoro|Maionese=q.b.
+- Cuoci la pasta molto al dente e scolala bene.
+- Condiscila con olio, parmigiano e spezie.
+- Cuoci a 200° per 10-12 minuti scuotendo. Servi con una salsa per intingere.
+
+Corn ribs di mais | contorni | 25 | 🌽 | pc | af tt
+Pannocchie|Mais=2 pz; Burro=20 g; Paprika=1 cucchiaino; Aglio=1 spicchio; Lime|Limoni=1/2 pz; Sale=q.b.
+- Taglia le pannocchie lessate in quattro per il lungo (attenzione al coltello).
+- Spennellale con burro fuso, aglio e paprika.
+- Cuoci a 200° per 12 minuti: si arricciano come costine. Completa con lime.
+
+Halloumi croccante con miele | salati | 10 | 🧀 | | af tt
+Halloumi=200 g; Miele=1 cucchiaio; Peperoncino|Semi di sesamo=q.b.; Menta=q.b.
+- Taglia l'halloumi a bastoncini.
+- Cuoci a 200° per 8 minuti finché è dorato.
+- Completa con miele, peperoncino e menta.
+
+Brie al forno con miele e noci | salati | 15 | 🧀 | | af tt
+Brie|Camembert=1 pz; Miele=2 cucchiai; Noci=30 g; Rosmarino=q.b.; Pane casereccio|Crackers=q.b.
+- Incidi la crosta del brie a griglia e mettilo su carta forno.
+- Aggiungi miele, noci e rosmarino.
+- Cuoci a 180° per 10 minuti. Servi caldo con pane o crackers da intingere.
+
+Mini pizze di pane | pizza | 15 | 🍕 | c | af
+Pane casereccio|Pane=4 fette; Passata di pomodoro=100 g; Mozzarella per pizza|Mozzarella=125 g; Origano=q.b.; Basilico=q.b.
+- Condisci le fette di pane con passata, sale e origano.
+- Aggiungi la mozzarella a dadini.
+- Cuoci a 190° per 6-8 minuti.
+
+Panzerotti in friggitrice | pizza | 30 | 🥟 | c | af
+Pasta per pizza|Base per pizza=1 confezione; Mozzarella=150 g; Passata di pomodoro=100 g; Origano=q.b.
+- Stendi la pasta e ritaglia dei dischi.
+- Farciscili con passata e mozzarella, chiudi a mezzaluna e sigilla bene.
+- Spennella d'olio e cuoci a 180° per 12 minuti girandoli a metà.
+
+Calzoncini di sfoglia prosciutto e formaggio | salati | 20 | 🥐 | | af
+Pasta sfoglia=1 rotolo; Prosciutto cotto=80 g; Sottilette|Fontina=4 pz; Uova=1 pz
+- Ritaglia la sfoglia in quadrati.
+- Farcisci con prosciutto e formaggio e chiudi a triangolo.
+- Spennella con l'uovo e cuoci a 180° per 10-12 minuti.
+
+Toast croccante in friggitrice | pizza | 10 | 🥪 | pc | af
+Pane in cassetta|Pancarrè=4 fette; Prosciutto cotto=80 g; Sottilette=4 pz; Burro=10 g
+- Farcisci i toast e spennella l'esterno con poco burro.
+- Fermali con uno stecchino perché non si aprano.
+- Cuoci a 190° per 6 minuti girandoli a metà.
+
+Carote al miele | contorni | 20 | 🥕 | pc | af
+Carote=5 pz; Miele=1 cucchiaio; Olio extravergine di oliva=1 cucchiaio; Timo|Rosmarino=q.b.; Sale=q.b.
+- Taglia le carote a bastoncini.
+- Condiscile con olio, miele, sale e timo.
+- Cuoci a 190° per 15 minuti mescolando a metà.
+
+Churros con cioccolato | snackdolci | 30 | 🍩 | | af tt
+Farina 00=150 g; Burro=40 g; Uova=1 pz; Zucchero=60 g; Cannella=1 cucchiaino; Cioccolato fondente=80 g; Panna da cucina|Latte=60 ml
+- Porta a bollore 200 ml d'acqua con il burro, versa la farina e mescola finché si stacca.
+- Fuori dal fuoco aggiungi l'uovo; metti in una sac à poche con bocchetta a stella.
+- Forma i churros su carta forno, spruzza d'olio e cuoci a 190° per 10 minuti.
+- Rotolali in zucchero e cannella e servili con cioccolato fuso nella panna.
+
+Mele al forno con cannella | snackdolci | 20 | 🍎 | | af
+Mele=2 pz; Zucchero di canna|Zucchero=1 cucchiaio; Cannella=q.b.; Burro=10 g; Noci=20 g; Yogurt greco|Gelato=q.b.
+- Taglia le mele a metà e togli il torsolo.
+- Riempi con zucchero, cannella, burro e noci.
+- Cuoci a 180° per 15 minuti. Servi con yogurt o gelato.
+
+Banane caramellate | snackdolci | 10 | 🍌 | | af
+Banane=2 pz; Zucchero di canna|Zucchero=1 cucchiaio; Cannella=q.b.; Yogurt greco|Gelato=q.b.
+- Taglia le banane a metà per il lungo.
+- Cospargile di zucchero di canna e cannella.
+- Cuoci a 200° per 6-7 minuti e servile con yogurt o gelato.
+
+Cookie gigante | snackdolci | 20 | 🍪 | | af tt
+Farina 00=100 g; Burro=50 g; Zucchero di canna|Zucchero=50 g; Uova=1 pz; Gocce di cioccolato=50 g; Lievito per dolci=2 g
+- Lavora burro morbido e zucchero, aggiungi il tuorlo, poi farina, lievito e gocce.
+- Stendi l'impasto in un unico disco su carta forno.
+- Cuoci a 160° per 10-12 minuti: deve restare morbido al centro.
+
+Tortino al cioccolato dal cuore morbido | dolci | 20 | 🍫 | | af
+Cioccolato fondente=100 g; Burro=50 g; Uova=2 pz; Zucchero=40 g; Farina 00=20 g
+- Sciogli cioccolato e burro.
+- Sbatti uova e zucchero, aggiungi il cioccolato e la farina.
+- Versa in 2 pirottini imburrati e cuoci a 180° per 8-9 minuti. Sforma subito.
+
+Croissant ripieni al pistacchio | snackdolci | 10 | 🥐 | | af tt
+Croissant|Cornetti=2 pz; Crema spalmabile al pistacchio=3 cucchiai; Pistacchi=20 g; Zucchero a velo=q.b.
+- Scalda i croissant a 170° per 3 minuti.
+- Aprili e farciscili con la crema al pistacchio.
+- Completa con granella di pistacchi e zucchero a velo.
+
+Baked oats al cioccolato | colazione | 20 | 🥣 | | af tt
+Fiocchi d'avena=80 g; Banane=1 pz; Uova=1 pz; Latte=100 ml; Cacao amaro=1 cucchiaio; Lievito per dolci=3 g; Gocce di cioccolato=20 g
+- Frulla avena, banana, uovo, latte, cacao e lievito.
+- Versa in due cocotte e aggiungi le gocce di cioccolato.
+- Cuoci a 170° per 12-14 minuti: diventa una torta morbida da colazione.
+
+Pasta con la feta al forno | primi | 35 | 🧀 | pc | tt
+Penne|Fusilli|Rigatoni=180 g; Feta=200 g; Pomodorini=400 g; Aglio=2 spicchi; Basilico=q.b.; Olio extravergine di oliva=4 cucchiai; Peperoncino=q.b.
+- In una pirofila metti i pomodorini, l'aglio e il blocco di feta al centro con olio e peperoncino.
+- Cuoci in forno a 200° per 30 minuti (o in friggitrice a 190° per 20).
+- Schiaccia tutto per fare la crema, unisci la pasta al dente e il basilico.
+
+Bowl di riso e salmone | pesce | 15 | 🍣 | pc | tt
+Riso basmati|Riso=150 g; Salmone fresco|Salmone=250 g; Avocado=1 pz; Salsa di soia=2 cucchiai; Maionese=2 cucchiai; Sriracha|Peperoncino=q.b.; Alghe nori=4 fogli
+- Cuoci il salmone (al forno o in friggitrice 10 minuti) e sbriciolalo sul riso caldo.
+- Aggiungi soia, maionese e sriracha e scalda un minuto.
+- Mescola, aggiungi l'avocado e mangia avvolgendo nelle alghe nori.
+
+Insalata di cetrioli virale | insalate | 10 | 🥒 | pc | tt
+Cetrioli=2 pz; Salsa di soia=2 cucchiai; Aceto di riso|Aceto=1 cucchiaio; Olio di sesamo|Olio di semi=1 cucchiaio; Aglio=1 spicchio; Semi di sesamo=1 cucchiaio; Peperoncino=q.b.; Zucchero=1 cucchiaino
+- Affetta i cetrioli sottilissimi (anche con la mandolina).
+- Mettili in un barattolo con tutti gli altri ingredienti.
+- Chiudi e agita forte. Mangia subito.
+
+Dalgona coffee | colazione | 10 | ☕ | | tt
+Caffè solubile=2 cucchiai; Zucchero=2 cucchiai; Latte=400 ml
+- Monta caffè solubile, zucchero e 2 cucchiai d'acqua calda con le fruste finché diventa una crema densa.
+- Versa il latte freddo con ghiaccio in due bicchieri.
+- Appoggia sopra la crema di caffè e mescola prima di bere.
+
+Mini pancake cereal | colazione | 20 | 🥞 | | tt
+Farina 00=100 g; Latte=130 ml; Uova=1 pz; Zucchero=15 g; Lievito per dolci=4 g; Burro=10 g; Sciroppo d'acero|Miele=q.b.; Frutti di bosco=q.b.
+- Prepara una pastella da pancake.
+- Con un biberon o un sacchetto forato fai tanti dischetti piccoli in padella imburrata.
+- Girali dopo pochi secondi e servili in una ciotola come cereali, con sciroppo e frutta.
+
+Cloud bread | colazione | 30 | ☁️ | | tt
+Uova=3 pz; Formaggio spalmabile|Philadelphia=40 g; Lievito per dolci=2 g; Zucchero|Sale=q.b.
+- Separa le uova e monta gli albumi a neve fermissima.
+- Mescola i tuorli con il formaggio e incorporali delicatamente agli albumi con il lievito.
+- Forma dei dischi su carta forno e cuoci a 150° per 25 minuti.
+
+Wrap piegato in quattro | pizza | 10 | 🌯 | p | tt
+Tortillas=2 pz; Prosciutto cotto=60 g; Sottilette|Mozzarella=2 pz; Pomodori=1 pz; Insalata=q.b.; Maionese=q.b.
+- Fai un taglio dal centro della tortilla fino al bordo.
+- Metti un ingrediente diverso in ogni quarto.
+- Piega un quarto alla volta fino a formare un triangolo e tosta in padella 2 minuti per lato.
+
+Smash burger | carne | 15 | 🍔 | pc | tt
+Carne macinata|Macinato di manzo=300 g; Panini per hamburger=2 pz; Sottilette=4 pz; Cipolle=1/2 pz; Cetriolini=4 pz; Ketchup=q.b.; Senape=q.b.
+- Forma 4 palline di carne.
+- Su una padella rovente schiacciale fortissimo con una spatola, sala e cuoci 2 minuti.
+- Girale, aggiungi la sottiletta e cuoci 1 minuto. Componi doppi nel panino con cipolla e cetriolini.
+
+Smash tacos | carne | 20 | 🌮 | c | tt
+Tortillas=4 pz; Carne macinata=250 g; Emmental|Sottilette=60 g; Insalata|Lattuga=q.b.; Pomodori=1 pz; Paprika=q.b.; Maionese=q.b.
+- Spalma uno strato sottile di carne condita su ogni tortilla.
+- Cuoci in padella dal lato della carne 3 minuti, gira e aggiungi il formaggio.
+- Completa con insalata, pomodoro e salsa e piega a metà.
+
+Marry me chicken | carne | 30 | 🍗 | pc | tt
+Petto di pollo=350 g; Pomodori secchi=50 g; Panna da cucina=150 ml; Parmigiano Reggiano=30 g; Aglio=2 spicchi; Paprika=q.b.; Basilico=q.b.; Olio extravergine di oliva=2 cucchiai
+- Rosola il pollo condito con paprika e mettilo da parte.
+- Nella stessa padella soffriggi aglio e pomodori secchi, poi aggiungi panna e parmigiano.
+- Rimetti il pollo e cuoci 8 minuti. Completa con basilico.
+
+Uova alla feta croccante | colazione | 10 | 🍳 | | tt
+Uova=2 pz; Feta=60 g; Pane integrale|Pane=2 fette; Avocado=1/2 pz; Peperoncino=q.b.
+- Sbriciola la feta in padella e scaldala finché frigge.
+- Rompi le uova al centro e cuoci coperto 3 minuti.
+- Servi sul pane tostato con avocado e peperoncino.
+
+Green goddess salad | insalate | 15 | 🥗 | p | tt
+Cavolo cappuccio=300 g; Cetrioli=1 pz; Cipollotti=2 pz; Spinaci novelli|Spinaci=50 g; Basilico=q.b.; Limoni=1 pz; Olio extravergine di oliva=3 cucchiai; Parmigiano Reggiano=20 g; Noci=20 g
+- Trita finissimi cavolo, cetriolo e cipollotti.
+- Frulla spinaci, basilico, limone, olio, parmigiano e noci fino a una salsa.
+- Mescola tutto e mangia con nachos o crackers.
+
+Pasta piccante alla vodka | primi | 25 | 🌶️ | pc | tt
+Rigatoni|Penne|Conchiglie=180 g; Concentrato di pomodoro=2 cucchiai; Panna da cucina=120 ml; Vodka=30 ml; Scalogno|Cipolle=1 pz; Peperoncino=q.b.; Parmigiano Reggiano=30 g; Burro=15 g
+- Soffriggi lo scalogno nel burro con il peperoncino.
+- Aggiungi il concentrato e tostalo, sfuma con la vodka e unisci la panna.
+- Salta la pasta con parmigiano e acqua di cottura fino a una crema rosa.
+
+Butter board | salati | 10 | 🧈 | | tt
+Burro=100 g; Miele=1 cucchiaio; Sale grosso|Sale=q.b.; Limoni=1/2 pz; Erba cipollina|Rosmarino=q.b.; Pane casereccio|Baguette=q.b.
+- Spalma il burro morbido su un tagliere.
+- Decora con miele, scorza di limone, erbe e sale grosso.
+- Servi con pane tostato da intingere.
+
+Cioccolato Dubai | dolci | 30 | 🍫 | | tt
+Cioccolato al latte|Cioccolato fondente=200 g; Pasta kataifi=60 g; Crema spalmabile al pistacchio=100 g; Burro=15 g
+- Tosta il kataifi sminuzzato nel burro finché è dorato e mescolalo alla crema di pistacchio.
+- Fai un guscio di cioccolato fuso in uno stampo da tavoletta e lascialo indurire in frigo.
+- Riempi con il ripieno, copri con altro cioccolato e lascia in frigo un'ora.
+
+Fragole e cioccolato in coppetta | snackdolci | 15 | 🍓 | | tt
+Fragole=300 g; Cioccolato fondente|Cioccolato al latte=100 g; Panna fresca=50 ml
+- Lava e taglia le fragole e mettile in una coppetta.
+- Sciogli il cioccolato con la panna.
+- Versalo sopra le fragole e lascia rapprendere 10 minuti in frigo.
+
+Datteri snickers | snackdolci | 15 | 🌴 | | tt
+Datteri=8 pz; Burro di arachidi=2 cucchiai; Arachidi=20 g; Cioccolato fondente=60 g; Sale=q.b.
+- Apri i datteri e togli il nocciolo.
+- Riempili con burro di arachidi e arachidi.
+- Coprili di cioccolato fuso, un pizzico di sale e metti in frigo 20 minuti.
+
+Yogurt bark ghiacciato | snackdolci | 10 | 🍓 | | tt
+Yogurt greco=300 g; Miele=2 cucchiai; Frutti di bosco|Fragole=150 g; Cioccolato fondente=40 g
+- Stendi lo yogurt mescolato al miele su carta forno.
+- Aggiungi la frutta e il cioccolato a scaglie.
+- Congela 2 ore e spezzalo a pezzi.
+
+Pancake giapponesi soufflé | colazione | 30 | 🥞 | | tt
+Uova=2 pz; Farina 00=40 g; Latte=30 ml; Zucchero=30 g; Lievito per dolci=2 g; Burro=10 g
+- Mescola tuorli, latte, farina e lievito.
+- Monta gli albumi con lo zucchero a neve ferma e incorporali.
+- Fai alti mucchietti in padella imburrata a fuoco bassissimo, aggiungi un goccio d'acqua e copri 5 minuti per lato.
+
+Sushi bake | pesce | 35 | 🍣 | pc | tt
+Riso per sushi|Riso=200 g; Salmone fresco|Salmone=200 g; Bastoncini di surimi|Surimi=100 g; Formaggio spalmabile|Philadelphia=60 g; Maionese=2 cucchiai; Sriracha|Peperoncino=q.b.; Alghe nori=4 fogli; Aceto di riso|Aceto=2 cucchiai
+- Cuoci il riso e condiscilo con aceto e un pizzico di zucchero.
+- Mescola salmone sbriciolato e surimi con formaggio, maionese e sriracha.
+- In una pirofila metti il riso e sopra il condimento; cuoci a 200° per 15 minuti.
+- Mangia a cucchiaiate dentro i fogli di nori.
+
+Onigiri al tonno | salati | 30 | 🍙 | p | tt
+Riso per sushi|Riso=200 g; Tonno in scatola=80 g; Maionese=1 cucchiaio; Alghe nori=2 fogli; Sale=q.b.
+- Cuoci il riso e lascialo intiepidire.
+- Con le mani bagnate e salate forma dei triangoli con un cucchiaio di tonno e maionese al centro.
+- Avvolgi la base con una striscia di nori.
+
+Ramen veloce con uovo | primi | 15 | 🍜 | c | tt
+Noodles|Ramen=2 pz; Uova=2 pz; Brodo|Dado=700 ml; Salsa di soia=2 cucchiai; Cipollotti=1 pz; Funghi champignon|Spinaci=80 g; Semi di sesamo=q.b.
+- Cuoci le uova 6 minuti e mezzo, raffreddale e sgusciale.
+- Porta a bollore il brodo con la soia e i funghi, cuoci i noodles 3 minuti.
+- Servi con le uova tagliate a metà, cipollotto e sesamo.
+
+Zuppa di lasagne | zuppe | 35 | 🍲 | c | tt
+Lasagne=120 g; Carne macinata=200 g; Passata di pomodoro=400 g; Brodo|Dado=600 ml; Cipolle=1/2 pz; Aglio=1 spicchio; Ricotta=100 g; Mozzarella=100 g; Basilico=q.b.
+- Rosola cipolla, aglio e carne, aggiungi passata e brodo.
+- Spezza le lasagne e cuocile direttamente nella zuppa per 12 minuti.
+- Servi con una cucchiaiata di ricotta, mozzarella a pezzetti e basilico.
+
+Pasta alla crema di peperoni | primi | 30 | 🫑 | pc | tt
+Fusilli|Penne=180 g; Peperoni rossi|Peperoni=2 pz; Formaggio spalmabile|Philadelphia=60 g; Aglio=1 spicchio; Parmigiano Reggiano=20 g; Basilico=q.b.
+- Cuoci i peperoni a pezzi in padella o in friggitrice (200° per 15 minuti) con l'aglio.
+- Frullali con formaggio spalmabile e parmigiano fino a una crema.
+- Condisci la pasta con la crema e un po' d'acqua di cottura.
+
+Pizza tortilla | pizza | 10 | 🍕 | c | tt
+Tortillas=2 pz; Passata di pomodoro=80 g; Mozzarella per pizza|Mozzarella=100 g; Salame piccante|Salame=40 g; Origano=q.b.
+- Condisci le tortillas con passata, mozzarella e salame.
+- Cuoci in padella coperta 4-5 minuti o in friggitrice a 190° per 5 minuti.
+- Taglia a spicchi.
+
+Pizza salame piccante e miele | pizza | 20 | 🍕 | c | tt
+Pasta per pizza|Base per pizza=1 confezione; Passata di pomodoro=150 g; Mozzarella per pizza|Mozzarella=150 g; Salame piccante|Salame=60 g; Miele=1 cucchiaio; Peperoncino=q.b.
+- Stendi la pasta e condisci con passata e mozzarella.
+- Aggiungi il salame e cuoci a 250° per 10-12 minuti.
+- Appena sfornata, completa con miele scaldato con il peperoncino.
+
+Mac and cheese | primi | 25 | 🧀 | pc | tt
+Maccheroni|Pipe rigate|Pasta corta=180 g; Cheddar|Emmental=100 g; Latte=250 ml; Burro=20 g; Farina 00=20 g; Pangrattato=2 cucchiai; Paprika=q.b.
+- Sciogli il burro, aggiungi la farina e poi il latte e fai addensare.
+- Unisci il formaggio grattugiato fino a una crema.
+- Mescola con la pasta al dente, cospargi di pangrattato e gratina in friggitrice a 190° per 5 minuti.
+
+Breakfast burrito | colazione | 20 | 🌯 | | tt
+Tortillas=2 pz; Uova=3 pz; Pancetta|Salsiccia=60 g; Patate=1 pz; Emmental|Sottilette=40 g; Avocado=1/2 pz
+- Cuoci le patate a cubetti e la pancetta in padella.
+- Aggiungi le uova sbattute e strapazza.
+- Riempi le tortillas con il formaggio e l'avocado, arrotola e tosta 1 minuto per lato.
+
+Muffin salati di uova | colazione | 25 | 🧁 | | tt af
+Uova=4 pz; Prosciutto cotto=60 g; Spinaci|Zucchine=50 g; Pomodorini=4 pz; Parmigiano Reggiano=20 g; Sale=q.b.
+- Sbatti le uova con parmigiano e sale.
+- Distribuisci prosciutto e verdure nei pirottini di silicone e versa le uova.
+- Cuoci in friggitrice a 160° per 12 minuti (o in forno a 180° per 18).
+
+Matcha latte | colazione | 5 | 🍵 | | tt
+Matcha=2 cucchiaini; Latte|Latte di avena=400 ml; Miele|Sciroppo d'acero=2 cucchiaini
+- Sciogli il matcha in poca acqua calda (non bollente) con una frusta.
+- Scalda e monta il latte (o versalo freddo con ghiaccio).
+- Versa il latte sul matcha e dolcifica con miele.
+
+Iced latte alla vaniglia | snackdolci | 5 | 🧋 | | tt
+Caffè=2 tazzine; Latte=300 ml; Sciroppo d'acero|Zucchero=2 cucchiaini; Vaniglia|Vanillina=q.b.
+- Prepara il caffè e lascialo raffreddare.
+- Riempi due bicchieri di ghiaccio, aggiungi latte e vaniglia.
+- Versa sopra il caffè e dolcifica.
+
+Gelato proteico ai fiocchi di latte | dolci | 10 | 🍨 | | tt
+Fiocchi di latte=250 g; Miele|Sciroppo d'acero=2 cucchiai; Frutti di bosco|Banane=150 g; Cacao amaro|Crema di nocciole=1 cucchiaio
+- Frulla i fiocchi di latte con il miele fino a una crema liscissima.
+- Aggiungi frutta o cacao e frulla ancora.
+- Metti in freezer 2-3 ore mescolando ogni ora.
+
+Tanghulu di fragole | snackdolci | 20 | 🍓 | | tt
+Fragole=250 g; Zucchero=150 g
+- Infila le fragole ben asciutte su spiedini.
+- Scalda lo zucchero con 75 ml d'acqua senza mescolare finché arriva a 150° (una goccia in acqua fredda diventa vetro).
+- Immergi gli spiedini nello sciroppo e poi subito in acqua e ghiaccio.
+
+Crookie | snackdolci | 20 | 🥐 | | tt af
+Croissant|Cornetti=2 pz; Burro=30 g; Zucchero di canna|Zucchero=30 g; Farina 00=40 g; Uova=1/2 pz; Gocce di cioccolato=30 g
+- Prepara un impasto da biscotto con burro, zucchero, uovo, farina e gocce.
+- Apri i croissant, mettine un po' dentro e uno strato sopra.
+- Cuoci in friggitrice a 160° per 8 minuti (o in forno a 180° per 12).
+
+Insalata di legumi densa | insalate | 15 | 🫘 | p | tt
+Ceci=240 g; Fagioli cannellini|Fagioli=240 g; Cetrioli=1 pz; Pomodori secchi=40 g; Feta=80 g; Cipolle rosse=1/4 pz; Prezzemolo=q.b.; Limoni=1 pz; Olio extravergine di oliva=3 cucchiai
+- Sciacqua i legumi e scolali bene.
+- Taglia tutto a dadini piccolissimi.
+- Condisci con limone e olio e lascia insaporire in frigo. Dura 3 giorni.
+
+Burrata, pesche e basilico | insalate | 10 | 🍑 | p | tt
+Burrata=1 pz; Pesche|Nettarine=2 pz; Basilico=q.b.; Prosciutto crudo=60 g; Olio extravergine di oliva=2 cucchiai; Glassa di aceto balsamico=q.b.
+- Taglia le pesche a spicchi.
+- Disponile con la burrata al centro e il crudo.
+- Completa con basilico, olio e glassa balsamica.
+
+Pasta one pot | primi | 20 | 🍝 | pc | tt
+Spaghetti|Linguine=180 g; Pomodorini=250 g; Cipolle=1/2 pz; Aglio=1 spicchio; Basilico=q.b.; Olio extravergine di oliva=2 cucchiai; Parmigiano Reggiano=q.b.; Sale=q.b.
+- Metti in una padella larga la pasta cruda, pomodorini, cipolla affettata, aglio, basilico e olio.
+- Copri con 500 ml d'acqua salata e porta a bollore.
+- Cuoci mescolando 10-12 minuti finché l'acqua diventa una salsa. Completa con parmigiano.
+
+Banana sushi | snackdolci | 5 | 🍌 | | tt
+Banane=1 pz; Crema di nocciole|Burro di arachidi=2 cucchiai; Granola|Cereali=20 g; Cocco rapé|Granella di nocciole=q.b.
+- Spalma la banana sbucciata con la crema.
+- Rotolala nella granola o nel cocco.
+- Taglia a rondelle come fosse sushi.
+
+Tiramisù al pistacchio | dolci | 30 | 🍰 | | tt
+Savoiardi=150 g; Mascarpone=250 g; Crema spalmabile al pistacchio=100 g; Panna fresca=150 ml; Latte=150 ml; Pistacchi=30 g
+- Monta panna e mascarpone, poi aggiungi la crema di pistacchio.
+- Bagna i savoiardi nel latte e alternali con la crema.
+- Finisci con granella di pistacchi e lascia in frigo 3 ore.
+
+Rotolo alla crema di nocciole | dolci | 25 | 🍫 | | tt
+Uova=3 pz; Zucchero=70 g; Farina 00=70 g; Crema di nocciole=150 g; Zucchero a velo=q.b.
+- Monta uova e zucchero per 10 minuti, incorpora la farina.
+- Stendi su carta forno e cuoci a 200° per 7 minuti.
+- Arrotola ancora caldo, poi srotola, spalma la crema e riavvolgi. Spolvera di zucchero a velo.
+
+Uova Benedict | colazione | 25 | 🍳 | |
+Uova=4 pz; Pane in cassetta|Muffin inglesi|Pane=2 pz; Prosciutto cotto|Bacon=4 fette; Burro=60 g; Limoni=1/2 pz; Aceto=1 cucchiaio
+- Per la salsa: monta 2 tuorli con limone a bagnomaria e aggiungi il burro fuso a filo.
+- Cuoci 2 uova in camicia in acqua con aceto, 3 minuti.
+- Tosta il pane, aggiungi prosciutto, uovo e salsa.
+
+Granola fatta in casa | colazione | 30 | 🥣 | | af
+Fiocchi d'avena=200 g; Miele=60 g; Mandorle|Noci=60 g; Olio di semi=2 cucchiai; Cannella=q.b.; Uvetta=40 g
+- Mescola avena, frutta secca tritata, miele, olio e cannella.
+- Stendi su carta forno e cuoci a 160° per 20 minuti mescolando (in friggitrice 150° per 12).
+- Aggiungi l'uvetta quando è fredda e conserva in un barattolo.
+
+Porridge al cacao e banana | colazione | 10 | 🥣 | |
+Fiocchi d'avena=80 g; Latte=300 ml; Cacao amaro=1 cucchiaio; Banane=1 pz; Miele=2 cucchiaini; Burro di arachidi=1 cucchiaio
+- Cuoci avena, latte e cacao 5 minuti mescolando.
+- Versa nelle ciotole.
+- Completa con banana, miele e burro di arachidi.
+
+Spremuta e toast integrale | colazione | 10 | 🍊 | |
+Arance=4 pz; Pane integrale=4 fette; Ricotta|Burro=60 g; Marmellata|Miele=2 cucchiai
+- Spremi le arance.
+- Tosta il pane e spalma ricotta e marmellata.
+
+Pasta zucchine e gamberi | primi | 25 | 🦐 | pc |
+Linguine|Spaghetti|Trofie=180 g; Gamberi=250 g; Zucchine=2 pz; Aglio=1 spicchio; Pomodorini=6 pz; Prezzemolo=q.b.; Olio extravergine di oliva=3 cucchiai
+- Rosola le zucchine a dadini con olio e aglio.
+- Aggiungi pomodorini e gamberi sgusciati e cuoci 3 minuti.
+- Salta la pasta nel sugo con prezzemolo.
+
+Pasta salsiccia e panna | primi | 20 | 🍝 | pc |
+Penne|Mezze maniche=180 g; Salsiccia=200 g; Panna da cucina=150 ml; Cipolle=1/4 pz; Parmigiano Reggiano=30 g; Pepe=q.b.
+- Rosola la cipolla e la salsiccia sbriciolata.
+- Aggiungi la panna e fai restringere.
+- Salta la pasta con parmigiano e pepe.
+
+Pasta ricotta e pomodorini | primi | 15 | 🍅 | pc |
+Penne|Fusilli=180 g; Ricotta=150 g; Pomodorini=12 pz; Basilico=q.b.; Parmigiano Reggiano=20 g; Olio extravergine di oliva=2 cucchiai
+- Lavora la ricotta con parmigiano, olio e un mestolo d'acqua di cottura.
+- Taglia i pomodorini e saltali 2 minuti in padella.
+- Mescola pasta, crema di ricotta, pomodorini e basilico.
+
+Risotto al limone | primi | 30 | 🍋 | pc |
+Riso Carnaroli|Riso=160 g; Limoni=1 pz; Brodo|Dado|Brodo vegetale pronto=800 ml; Cipolle=1/2 pz; Burro=30 g; Parmigiano Reggiano=40 g; Vino bianco=50 ml
+- Soffriggi la cipolla nel burro, tosta il riso e sfuma col vino.
+- Cuoci con il brodo poco alla volta.
+- A fine cottura manteca con burro, parmigiano, scorza e un po' di succo di limone.
+
+Risotto al pomodoro | primi | 30 | 🍅 | pc |
+Riso Carnaroli|Riso=160 g; Passata di pomodoro=250 g; Brodo|Dado|Brodo vegetale pronto=600 ml; Cipolle=1/2 pz; Burro=20 g; Parmigiano Reggiano=40 g; Basilico=q.b.; Mozzarella|Burrata=100 g
+- Soffriggi la cipolla, tosta il riso e aggiungi la passata.
+- Cuoci con il brodo caldo.
+- Manteca con burro e parmigiano e servi con mozzarella e basilico.
+
+Tortellini al ragù | primi | 20 | 🥟 | pc |
+Tortellini=250 g; Ragù pronto|Ragù=200 g; Parmigiano Reggiano=30 g
+- Scalda il ragù in padella.
+- Cuoci i tortellini e saltali nel sugo.
+- Servi con parmigiano.
+
+Pasta peperoni e salsiccia | primi | 30 | 🫑 | pc |
+Rigatoni|Penne=180 g; Salsiccia=150 g; Peperoni=1 pz; Cipolle=1/2 pz; Passata di pomodoro=150 g; Pecorino=20 g; Olio extravergine di oliva=2 cucchiai
+- Rosola cipolla e peperone a listarelle, poi la salsiccia sbriciolata.
+- Aggiungi la passata e cuoci 10 minuti.
+- Salta la pasta e completa con pecorino.
+
+Pasta broccoli e acciughe | primi | 25 | 🥦 | pc |
+Orecchiette|Penne=180 g; Broccoli=300 g; Acciughe sott'olio=3 pz; Aglio=1 spicchio; Peperoncino=q.b.; Pangrattato=2 cucchiai; Olio extravergine di oliva=3 cucchiai
+- Cuoci i broccoli nell'acqua della pasta, poi butta la pasta.
+- Sciogli acciughe, aglio e peperoncino nell'olio.
+- Salta pasta e broccoli e completa con pangrattato tostato.
+
+Spaghetti alle cozze | primi | 30 | 🦪 | pc |
+Spaghetti|Linguine=180 g; Cozze=700 g; Pomodorini=8 pz; Aglio=2 spicchi; Prezzemolo=q.b.; Vino bianco=50 ml; Olio extravergine di oliva=3 cucchiai
+- Apri le cozze in padella con olio, aglio e vino, poi sgusciane metà.
+- Aggiungi i pomodorini e il loro liquido filtrato.
+- Finisci la cottura degli spaghetti nel sugo con prezzemolo.
+
+Pollo ai peperoni | carne | 35 | 🫑 | pc |
+Petto di pollo|Sovracosce di pollo=400 g; Peperoni=2 pz; Cipolle=1 pz; Passata di pomodoro=150 g; Olio extravergine di oliva=3 cucchiai; Sale=q.b.
+- Rosola il pollo a pezzi e mettilo da parte.
+- Stufa cipolla e peperoni, aggiungi la passata.
+- Rimetti il pollo e cuoci coperto 15 minuti.
+
+Pollo teriyaki | carne | 25 | 🍗 | pc | tt
+Sovracosce di pollo|Petto di pollo=400 g; Salsa di soia=4 cucchiai; Miele=2 cucchiai; Zenzero=q.b.; Aglio=1 spicchio; Semi di sesamo=q.b.; Riso basmati|Riso=150 g
+- Rosola il pollo a pezzi finché dorato.
+- Aggiungi soia, miele, zenzero e aglio e fai glassare 5 minuti.
+- Servi con riso, sesamo e cipollotto.
+
+Hamburger di pollo | carne | 20 | 🍔 | pc | af
+Macinato di pollo|Petto di pollo=300 g; Pangrattato=30 g; Parmigiano Reggiano=20 g; Panini per hamburger=2 pz; Insalata=q.b.; Pomodori=1 pz; Maionese=q.b.
+- Impasta il macinato con pangrattato, parmigiano e sale e forma due burger.
+- Cuocili in padella o in friggitrice a 190° per 12 minuti.
+- Componi i panini con insalata, pomodoro e maionese.
+
+Kebab di pollo fatto in casa | carne | 30 | 🥙 | c | af
+Petto di pollo|Sovracosce di pollo=350 g; Yogurt greco=150 g; Paprika=1 cucchiaino; Cumino=q.b.; Pita|Piadine=2 pz; Pomodori=1 pz; Insalata|Cavolo cappuccio=q.b.; Cipolle rosse=1/4 pz
+- Marina il pollo a striscioline con metà yogurt e spezie.
+- Cuoci in padella o in friggitrice a 200° per 12 minuti.
+- Farcisci la pita con pollo, verdure e yogurt salato con aglio.
+
+Spezzatino di tacchino con piselli | carne | 40 | 🍲 | pc |
+Fesa di tacchino|Petto di tacchino=400 g; Piselli surgelati|Piselli=200 g; Cipolle=1/2 pz; Passata di pomodoro=150 g; Vino bianco=50 ml; Farina 00=1 cucchiaio; Olio extravergine di oliva=2 cucchiai
+- Infarina il tacchino a cubetti e rosolalo con la cipolla.
+- Sfuma col vino, aggiungi passata e piselli.
+- Cuoci coperto 25 minuti.
+
+Pollo e patate in padella | carne | 40 | 🍗 | pc |
+Sovracosce di pollo|Cosce di pollo=4 pz; Patate=3 pz; Rosmarino=q.b.; Aglio=2 spicchi; Vino bianco=50 ml; Olio extravergine di oliva=3 cucchiai
+- Rosola il pollo da tutti i lati.
+- Aggiungi patate a cubetti, aglio, rosmarino e sfuma col vino.
+- Cuoci coperto 25 minuti, poi scopri e fai rosolare.
+
+Scaloppine al vino bianco | carne | 20 | 🥩 | pc |
+Fettine di vitello|Scaloppine=300 g; Farina 00=2 cucchiai; Burro=30 g; Vino bianco=80 ml; Prezzemolo=q.b.
+- Infarina le fettine.
+- Rosolale nel burro un minuto per lato.
+- Sfuma col vino e fai addensare. Completa con prezzemolo.
+
+Cozze alla marinara | pesce | 25 | 🦪 | pc |
+Cozze=1 kg; Pomodorini=10 pz; Aglio=2 spicchi; Prezzemolo=q.b.; Vino bianco=50 ml; Pane casereccio|Pane=4 fette; Olio extravergine di oliva=3 cucchiai
+- Scalda olio e aglio, aggiungi pomodorini e cuoci 3 minuti.
+- Unisci le cozze e il vino e copri finché si aprono.
+- Completa con prezzemolo e servi con pane tostato.
+
+Gamberoni alla griglia | pesce | 15 | 🦐 | pc |
+Gamberoni|Gamberi=400 g; Limoni=1 pz; Aglio=1 spicchio; Prezzemolo=q.b.; Olio extravergine di oliva=3 cucchiai; Sale=q.b.
+- Incidi i gamberoni sul dorso e marinali con olio, aglio e prezzemolo.
+- Cuocili sulla piastra rovente 2-3 minuti per lato.
+- Servi con limone.
+
+Calamari ripieni | pesce | 45 | 🦑 | pc |
+Calamari=4 pz; Pangrattato=60 g; Parmigiano Reggiano=20 g; Uova=1 pz; Prezzemolo=q.b.; Aglio=1 spicchio; Passata di pomodoro=200 g; Olio extravergine di oliva=3 cucchiai
+- Trita i tentacoli e mescolali con pangrattato, uovo, parmigiano, aglio e prezzemolo.
+- Riempi i calamari e chiudili con uno stecchino.
+- Cuocili nella passata coperti per 25 minuti.
+
+Orata al forno con patate | pesce | 45 | 🐟 | pc |
+Orata=2 pz; Patate=3 pz; Pomodorini=8 pz; Olive=30 g; Rosmarino=q.b.; Olio extravergine di oliva=4 cucchiai; Sale=q.b.
+- Precuoci le patate a fette in forno 15 minuti.
+- Aggiungi le orate, pomodorini e olive.
+- Cuoci a 200° per 25 minuti.
+
+Tonno in agrodolce con cipolle | pesce | 25 | 🐟 | pc |
+Tonno fresco=350 g; Cipolle rosse=2 pz; Aceto di vino rosso|Aceto=3 cucchiai; Zucchero=1 cucchiaio; Olio extravergine di oliva=3 cucchiai; Menta=q.b.
+- Stufa le cipolle affettate nell'olio 10 minuti, aggiungi aceto e zucchero.
+- Scotta il tonno a tranci 1-2 minuti per lato.
+- Servi il tonno coperto dalle cipolle e menta.
+
+Salmone con avocado e lime | pesce | 15 | 🥑 | pc |
+Salmone fresco|Salmone=300 g; Avocado=1 pz; Lime|Limoni=1 pz; Pomodorini=8 pz; Coriandolo|Prezzemolo=q.b.; Olio extravergine di oliva=1 cucchiaio
+- Cuoci il salmone in padella 3 minuti per lato.
+- Prepara una salsa con avocado e pomodorini a cubetti, lime e coriandolo.
+- Servi il salmone con la salsa sopra.
+
+Polpette di ricotta al sugo | veg | 35 | 🍅 | pc |
+Ricotta=250 g; Uova=1 pz; Pangrattato=60 g; Parmigiano Reggiano=40 g; Passata di pomodoro=400 g; Basilico=q.b.; Olio extravergine di oliva=2 cucchiai
+- Impasta ricotta, uovo, pangrattato e parmigiano e forma le polpette.
+- Prepara il sugo con olio, passata e basilico.
+- Cuoci le polpette nel sugo 15 minuti girandole delicatamente.
+
+Crespelle ricotta e spinaci | veg | 50 | 🥞 | pc |
+Farina 00=100 g; Latte=250 ml; Uova=2 pz; Ricotta=250 g; Spinaci surgelati|Spinaci=300 g; Besciamella=200 ml; Parmigiano Reggiano=40 g
+- Prepara le crespelle con farina, latte e uova in padella.
+- Riempi con ricotta e spinaci cotti e arrotola.
+- Copri con besciamella e parmigiano e gratina a 200° per 15 minuti.
+
+Torta di patate e zucchine | veg | 45 | 🥧 | pc | af
+Patate=2 pz; Zucchine=2 pz; Uova=2 pz; Parmigiano Reggiano=40 g; Scamorza|Mozzarella=80 g; Pangrattato=2 cucchiai; Sale=q.b.
+- Grattugia patate e zucchine e strizzale.
+- Mescola con uova, parmigiano e formaggio a cubetti.
+- Versa in una teglia con pangrattato e cuoci a 180° per 30 minuti (in friggitrice 170° per 20).
+
+Uova e peperoni | veg | 25 | 🫑 | pc |
+Uova=4 pz; Peperoni=2 pz; Cipolle=1/2 pz; Olio extravergine di oliva=3 cucchiai; Sale=q.b.
+- Stufa cipolla e peperoni a listarelle per 15 minuti.
+- Aggiungi le uova sbattute e mescola finché si rapprendono.
+
+Frittata al forno con verdure | veg | 30 | 🍳 | pc |
+Uova=6 pz; Zucchine=1 pz; Peperoni=1 pz; Pomodorini=8 pz; Parmigiano Reggiano=40 g; Latte=50 ml; Sale=q.b.
+- Taglia le verdure a dadini e mettile in una teglia con carta forno.
+- Versa sopra le uova sbattute con latte e parmigiano.
+- Cuoci a 180° per 20 minuti.
+
+Zuppa di pomodoro | zuppe | 30 | 🍅 | c |
+Pomodori pelati=800 g; Cipolle=1 pz; Aglio=1 spicchio; Brodo|Dado|Brodo vegetale pronto=300 ml; Basilico=q.b.; Panna da cucina=50 ml; Pane=4 fette; Olio extravergine di oliva=2 cucchiai
+- Rosola cipolla e aglio, aggiungi pelati e brodo e cuoci 20 minuti.
+- Frulla con il basilico e aggiungi la panna.
+- Servi con crostini di pane.
+
+Crema di cavolfiore | zuppe | 30 | 🥦 | c |
+Cavolfiore=1 pz; Patate=1 pz; Cipolle=1/2 pz; Brodo|Dado|Brodo vegetale pronto=700 ml; Parmigiano Reggiano=30 g; Olio extravergine di oliva=2 cucchiai
+- Rosola la cipolla, aggiungi cavolfiore e patata a pezzi.
+- Copri col brodo e cuoci 20 minuti.
+- Frulla e servi con parmigiano e olio.
+
+Minestra di riso e piselli | zuppe | 30 | 🫛 | c |
+Riso=120 g; Piselli surgelati|Piselli=250 g; Cipolle=1/2 pz; Brodo|Dado=1 l; Burro=20 g; Parmigiano Reggiano=30 g
+- Stufa la cipolla nel burro, aggiungi i piselli e il brodo.
+- Dopo 10 minuti aggiungi il riso e cuoci 15 minuti.
+- Servi con parmigiano.
+
+Zuppa di ceci e rosmarino | zuppe | 30 | 🥣 | c |
+Ceci=480 g; Aglio=1 spicchio; Rosmarino=q.b.; Brodo|Dado|Brodo vegetale pronto=600 ml; Pane=4 fette; Olio extravergine di oliva=3 cucchiai
+- Soffriggi aglio e rosmarino, aggiungi ceci e brodo.
+- Cuoci 15 minuti e frulla metà della zuppa.
+- Servi con pane tostato e olio crudo.
+
+Insalata di cavolo cappuccio | contorni | 15 | 🥬 | pc |
+Cavolo cappuccio=400 g; Carote=2 pz; Maionese|Yogurt greco=3 cucchiai; Aceto di mele|Aceto=1 cucchiaio; Senape=1 cucchiaino; Sale=q.b.
+- Affetta finissimo il cavolo e grattugia le carote.
+- Mescola maionese, aceto e senape.
+- Condisci e lascia riposare 15 minuti.
+
+Cipolle rosse al forno | contorni | 35 | 🧅 | pc | af
+Cipolle rosse=4 pz; Aceto balsamico=2 cucchiai; Zucchero di canna|Zucchero=1 cucchiaino; Olio extravergine di oliva=2 cucchiai; Timo|Rosmarino=q.b.
+- Taglia le cipolle in quattro.
+- Condiscile con olio, aceto, zucchero ed erbe.
+- Cuoci a 190° per 30 minuti (in friggitrice 180° per 18).
+
+Melanzane grigliate sott'olio veloci | contorni | 25 | 🍆 | pc |
+Melanzane=2 pz; Aglio=1 spicchio; Menta|Prezzemolo=q.b.; Peperoncino=q.b.; Olio extravergine di oliva=5 cucchiai; Sale=q.b.
+- Affetta le melanzane e grigliale.
+- Condiscile a strati con olio, aglio, menta e peperoncino.
+- Lasciale insaporire almeno 30 minuti.
+
+Patate e piselli in umido | contorni | 30 | 🥔 | pc |
+Patate=3 pz; Piselli surgelati|Piselli=250 g; Cipolle=1/2 pz; Passata di pomodoro=150 g; Olio extravergine di oliva=3 cucchiai; Sale=q.b.
+- Soffriggi la cipolla, aggiungi patate a cubetti, piselli e passata.
+- Aggiungi un bicchiere d'acqua e cuoci coperto 20 minuti.
+
+Pizza in padella | pizza | 30 | 🍕 | c |
+Farina 00=250 g; Lievito istantaneo per salati|Lievito per dolci=8 g; Yogurt bianco|Yogurt=125 g; Passata di pomodoro=150 g; Mozzarella per pizza|Mozzarella=150 g; Olio extravergine di oliva=2 cucchiai; Origano=q.b.
+- Impasta farina, lievito, yogurt, olio, sale e poca acqua (niente lievitazione).
+- Stendi due dischi e cuocili in padella coperta 4 minuti.
+- Gira, condisci con passata e mozzarella e cuoci coperto altri 5 minuti.
+
+Focaccia barese | pizza | 180 | 🫓 | |
+Farina 00|Semola=300 g; Patate=1 pz; Lievito di birra secco|Lievito di birra=4 g; Pomodorini=15 pz; Olive=40 g; Origano=q.b.; Olio extravergine di oliva=60 ml
+- Impasta farina, patata lessa schiacciata, lievito, 180 ml d'acqua e sale; lascia lievitare 2 ore.
+- Stendi in teglia ben oliata e schiaccia sopra pomodorini e olive.
+- Condisci con origano, olio e sale e cuoci a 230° per 25 minuti.
+
+Piadina fatta in casa | pizza | 25 | 🫓 | pc |
+Farina 00=300 g; Strutto|Olio extravergine di oliva=40 g; Latte=130 ml; Bicarbonato=1 pizzico; Sale=1 cucchiaino; Prosciutto crudo=80 g; Squacquerone|Stracchino=100 g
+- Impasta farina, strutto o olio, latte, sale e bicarbonato e lascia riposare 15 minuti.
+- Dividi in 4 palline e stendile sottili.
+- Cuoci su padella rovente 1-2 minuti per lato e farcisci.
+
+Panini con salsiccia e friarielli | pizza | 25 | 🥖 | pc |
+Panini|Ciabatta=2 pz; Salsiccia=2 pz; Friarielli|Cime di rapa=300 g; Aglio=1 spicchio; Provola|Scamorza=60 g; Olio extravergine di oliva=2 cucchiai
+- Ripassa i friarielli lessati in padella con olio e aglio.
+- Cuoci la salsiccia aperta a metà sulla piastra.
+- Farcisci i panini con salsiccia, friarielli e provola.
+
+Frittelle di zucchine | salati | 25 | 🥒 | | af
+Zucchine=2 pz; Uova=1 pz; Farina 00=50 g; Parmigiano Reggiano=30 g; Menta=q.b.; Sale=q.b.
+- Grattugia le zucchine e strizzale bene.
+- Mescola con uovo, farina, parmigiano e menta.
+- Cuoci a cucchiaiate in padella con poco olio o in friggitrice a 190° per 10 minuti.
+
+Pinzimonio | salati | 10 | 🥕 | |
+Carote=2 pz; Sedano=2 pz; Finocchi=1 pz; Peperoni=1 pz; Ravanelli|Cetrioli=4 pz; Olio extravergine di oliva=4 cucchiai; Sale=q.b.; Pepe=q.b.
+- Taglia tutte le verdure a bastoncini.
+- Prepara una ciotolina di olio, sale e pepe per intingere.
+
+Guacamole con nachos | salati | 10 | 🥑 | | tt
+Avocado=2 pz; Lime|Limoni=1 pz; Pomodori=1 pz; Cipolle rosse=1/4 pz; Coriandolo|Prezzemolo=q.b.; Tortilla chips|Chips di mais=150 g; Sale=q.b.
+- Schiaccia l'avocado con lime e sale.
+- Aggiungi pomodoro e cipolla a dadini e coriandolo.
+- Servi subito con i nachos.
+
+Olive marinate agli agrumi | salati | 5 | 🫒 | |
+Olive=200 g; Arance=1/2 pz; Limoni=1/2 pz; Aglio=1 spicchio; Rosmarino=q.b.; Olio extravergine di oliva=3 cucchiai
+- Mescola le olive con olio, scorze di agrumi, aglio e rosmarino.
+- Lascia insaporire almeno 30 minuti.
+
+Pancake al cacao | snackdolci | 20 | 🥞 | |
+Farina 00=110 g; Cacao amaro=15 g; Latte=160 ml; Uova=1 pz; Zucchero=20 g; Lievito per dolci=4 g; Fragole=q.b.
+- Mescola gli ingredienti secchi, poi aggiungi uovo e latte.
+- Cuoci i pancake in padella antiaderente.
+- Servi con fragole e un filo di miele.
+
+Ghiaccioli alla frutta | snackdolci | 10 | 🍧 | |
+Fragole|Pesche|Anguria=300 g; Succo di limone|Limoni=1/2 pz; Zucchero|Miele=2 cucchiai
+- Frulla la frutta con limone e zucchero.
+- Versa negli stampi da ghiacciolo.
+- Congela almeno 5 ore.
+
+Muffin al cioccolato | snackdolci | 35 | 🧁 | | af
+Farina 00=180 g; Cacao amaro=30 g; Zucchero=120 g; Uova=2 pz; Latte=120 ml; Olio di semi=80 ml; Gocce di cioccolato=60 g; Lievito per dolci=8 g
+- Mescola gli ingredienti liquidi e poi quelli secchi senza lavorare troppo.
+- Riempi i pirottini per 2/3 e aggiungi le gocce.
+- Cuoci in forno a 180° per 20 minuti (in friggitrice 160° per 12-14).
+
+Plumcake allo yogurt | dolci | 55 | 🍰 | |
+Yogurt bianco|Yogurt=125 g; Farina 00=220 g; Zucchero=140 g; Uova=3 pz; Olio di semi=70 ml; Lievito per dolci=12 g; Limoni=1 pz
+- Monta uova e zucchero, aggiungi yogurt, olio e scorza di limone.
+- Unisci farina e lievito.
+- Cuoci in uno stampo da plumcake a 175° per 40 minuti.
+
+Torta al limone | dolci | 50 | 🍋 | |
+Farina 00=200 g; Zucchero=150 g; Uova=3 pz; Burro=100 g; Limoni=2 pz; Lievito per dolci=12 g; Zucchero a velo=q.b.
+- Monta uova e zucchero, aggiungi burro fuso, succo e scorza dei limoni.
+- Unisci farina e lievito e versa in tortiera.
+- Cuoci a 180° per 35 minuti e spolvera di zucchero a velo.
+
+Crostata al cioccolato | dolci | 60 | 🥧 | |
+Farina 00=250 g; Burro=120 g; Zucchero=100 g; Uova=1 pz; Cacao amaro=20 g; Cioccolato fondente=150 g; Panna fresca=150 ml
+- Prepara la frolla al cacao e lasciala in frigo 30 minuti.
+- Stendila nella tortiera e cuocila in bianco a 180° per 20 minuti con dei pesi.
+- Riempi con la ganache (cioccolato sciolto nella panna calda) e lascia rapprendere in frigo.
+
+Biscotti al burro | dolci | 30 | 🍪 | | af
+Farina 00=250 g; Burro=150 g; Zucchero a velo=90 g; Uova=1 pz; Vaniglia|Vanillina=q.b.
+- Lavora burro morbido e zucchero, aggiungi tuorlo e vaniglia, poi la farina.
+- Forma i biscotti con la sac à poche o lo stampino.
+- Cuoci a 180° per 12 minuti (in friggitrice 160° per 8).
+
+Panna cotta al caramello | dolci | 20 | 🍮 | |
+Panna fresca=300 ml; Latte=100 ml; Zucchero=60 g; Colla di pesce=5 g; Caramello|Zucchero=q.b.
+- Ammolla la gelatina in acqua fredda.
+- Scalda panna, latte e zucchero e sciogli la gelatina.
+- Versa negli stampini con il caramello sul fondo e lascia in frigo 4 ore.
+
+Semifreddo al caffè | dolci | 20 | ☕ | |
+Panna fresca=250 ml; Mascarpone=150 g; Zucchero a velo=60 g; Caffè=2 tazzine; Cacao amaro=q.b.
+- Monta la panna con mascarpone e zucchero a velo.
+- Aggiungi il caffè freddo.
+- Versa in uno stampo e congela almeno 5 ore. Servi con cacao.
+
+Salame di biscotti alla nocciola | dolci | 20 | 🍫 | |
+Biscotti secchi|Biscotti=200 g; Crema di nocciole=150 g; Burro=40 g; Nocciole=40 g; Zucchero a velo=q.b.
+- Sbriciola i biscotti grossolanamente.
+- Mescola con crema di nocciole, burro fuso e nocciole.
+- Forma un salame con la carta forno, lascia in frigo 3 ore e rotola nello zucchero a velo.
+
+Torta di mele in friggitrice | dolci | 40 | 🍎 | | af
+Mele=2 pz; Farina 00=120 g; Zucchero=70 g; Uova=1 pz; Latte=60 ml; Olio di semi=40 ml; Lievito per dolci=6 g
+- Mescola uovo, zucchero, latte e olio, poi farina e lievito.
+- Versa in una teglia piccola che entra nel cestello e copri con fettine di mela.
+- Cuoci a 160° per 25-30 minuti (fai la prova stecchino).
+
+Crumble di frutti di bosco | dolci | 30 | 🫐 | | af
+Frutti di bosco=300 g; Farina 00=80 g; Burro=50 g; Zucchero di canna|Zucchero=60 g; Fiocchi d'avena=30 g; Gelato|Yogurt greco=q.b.
+- Metti i frutti di bosco in una pirofila con un cucchiaio di zucchero.
+- Sbriciola farina, burro freddo, zucchero e avena e coprili.
+- Cuoci a 180° per 20 minuti (in friggitrice 170° per 15). Servi tiepido col gelato.
+
+Bruschette in friggitrice | salati | 10 | 🍞 | | af
+Pane casereccio|Pane=4 fette; Pomodori=2 pz; Aglio=1 spicchio; Basilico=q.b.; Olio extravergine di oliva=2 cucchiai; Sale=q.b.
+- Tosta il pane in friggitrice a 200° per 4 minuti.
+- Strofina l'aglio e aggiungi pomodori a dadini con olio, sale e basilico.
+
+Arrosticini in friggitrice | carne | 15 | 🍢 | pc | af
+Arrosticini|Spiedini di carne=12 pz; Sale=q.b.; Pane casereccio|Pane=4 fette; Olio extravergine di oliva=1 cucchiaio
+- Disponi gli spiedini nel cestello senza sovrapporli.
+- Cuoci a 200° per 8 minuti girandoli a metà.
+- Sala e servi con pane bruscato e olio.
+
+Peperoni ripieni di riso | veg | 40 | 🫑 | pc | af
+Peperoni=2 pz; Riso=100 g; Mozzarella=100 g; Pomodorini=8 pz; Parmigiano Reggiano=30 g; Basilico=q.b.; Olio extravergine di oliva=2 cucchiai
+- Lessa il riso al dente e mescolalo con pomodorini, mozzarella, parmigiano e basilico.
+- Taglia i peperoni a metà, svuotali e riempili.
+- Cuoci a 180° per 30 minuti (in friggitrice 170° per 20).
+
+Zucchine ripiene di carne | carne | 40 | 🥒 | pc | af
+Zucchine=3 pz; Carne macinata=200 g; Uova=1 pz; Parmigiano Reggiano=30 g; Pangrattato=30 g; Passata di pomodoro=150 g
+- Svuota le zucchine e trita la polpa.
+- Impasta carne, polpa, uovo, parmigiano e pangrattato e riempi le zucchine.
+- Copri con un velo di passata e cuoci a 180° per 30 minuti (in friggitrice 170° per 20).
 `;
 
 // ---------- parsing ----------
@@ -1739,12 +2672,15 @@ function parseQty(txt) {
 
 export const RECIPES = RAW.trim().split(/\n\s*\n/).map((block) => {
   const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
-  const [name, cat, min, emoji, when] = lines[0].split("|").map((s) => s.trim());
+  const [name, cat, min, emoji, when, tags] = lines[0].split("|").map((s) => s.trim());
   const ingredients = lines[1].split(";").map((s) => s.trim()).filter(Boolean).map((part) => {
     const [names, q] = part.split("=");
     const alts = names.split("|").map((s) => s.trim());
     return { name: alts[0], alts, ...parseQty(q || "q.b.") };
   });
   const steps = lines.slice(2).filter((l) => l.startsWith("-")).map((l) => l.replace(/^-\s*/, ""));
-  return { id: slug(name), name, cat, min: parseInt(min, 10) || 0, emoji, when: when || "", ingredients, steps };
+  return {
+    id: slug(name), name, cat, min: parseInt(min, 10) || 0, emoji, when: when || "",
+    tags: (tags || "").split(/\s+/).filter(Boolean), ingredients, steps,
+  };
 });
