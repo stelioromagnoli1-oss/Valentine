@@ -5,20 +5,51 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   initializeFirestore, persistentLocalCache, collection, doc, updateDoc, setDoc,
-  deleteDoc, onSnapshot, serverTimestamp,
+  deleteDoc, onSnapshot, serverTimestamp, getDoc, writeBatch, arrayUnion, arrayRemove,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 // "?v=N": quando cambi il codice aumenta N qui e in index.html, così i telefoni scaricano subito la versione nuova
-import { firebaseConfig, ALLOWED_EMAILS } from "./config.js?v=6";
-import { PRODUCTS, POPULAR, emojiFor } from "./products.js?v=6";
+import { firebaseConfig, ALLOWED_EMAILS } from "./config.js?v=7";
+import { PRODUCTS, POPULAR, emojiFor, productInfo } from "./products.js?v=7";
+import { RECIPES, CATEGORIES } from "./recipes.js?v=7";
 
 // ---------- Sezioni ----------
 const PLACES = {
-  frigo: { name: "Frigo", icon: "🧊", to: "in frigo", add: "Aggiungi al frigo", ph: "Es. Uova",
-           empty: ["🧊", "Il frigo è vuoto", "Tocca + in basso per aggiungere qualcosa"] },
-  casa:  { name: "Casa", icon: "🏠", to: "in casa", add: "Aggiungi per la casa", ph: "Es. Detersivo piatti",
-           empty: ["🏠", "Niente per la casa", "Tocca + in basso per aggiungere qualcosa"] },
+  frigo:    { name: "Frigo", icon: "🧊", to: "in frigo", add: "Aggiungi al frigo", ph: "Es. Uova", in: "nel frigo",
+              empty: "Il frigo è vuoto 🥶" },
+  dispensa: { name: "Dispensa", icon: "🥫", to: "in dispensa", add: "Aggiungi in dispensa", ph: "Es. Pasta", in: "in dispensa",
+              empty: "La dispensa è vuota 🕸️" },
+  casa:     { name: "Casa", icon: "🏠", to: "in casa", add: "Aggiungi per la casa", ph: "Es. Detersivo piatti", in: "in casa",
+              empty: "Il mobiletto è vuoto 🧹" },
 };
-const STATUS_LABEL = { ok: "Presente", low: "Sta finendo", out: "Finito" };
+const INV_TABS = Object.keys(PLACES);
+const STATUS_LABEL = { ok: "C'è", low: "Sta finendo", out: "Finito" };
+
+// I ripiani dei mobili 3D: ogni prodotto va sul ripiano della sua categoria
+const ZONES = {
+  frigo: [
+    { id: "freezer", label: "❄️ Freezer", cats: ["surgelati"], cls: "freezer", re: /^(gelat[oi]\b|ghiaccio|coni gelato)/i },
+    { id: "latte", label: "🧀 Latticini e formaggi", cats: ["latticini", "formaggi"] },
+    { id: "carne", label: "🥩 Carne, pesce e salumi", cats: ["carne", "pesce", "salumi"] },
+    { id: "altro", label: "🍽️ Altro", cats: [] },
+    { id: "cassetto", label: "🥬 Cassetto frutta e verdura", cats: ["verdura", "erbe", "frutta"], cls: "drawer" },
+  ],
+  dispensa: [
+    { id: "pasta", label: "🍝 Pasta, riso e cereali", cats: ["pasta", "riso_cereali"] },
+    { id: "conserve", label: "🥫 Conserve e scatolame", cats: ["dispensa"] },
+    { id: "condimenti", label: "🫒 Olio, spezie e ingredienti", cats: ["condimenti", "cucina"] },
+    { id: "colazione", label: "☕ Colazione, pane e dolci", cats: ["colazione_dolci", "forno", "bambini"] },
+    { id: "snack", label: "🥜 Snack", cats: ["frutta_secca_snack"] },
+    { id: "bevande", label: "🥤 Bevande", cats: ["bevande"] },
+    { id: "altro", label: "🧺 Cesta e altro", cats: [], cls: "basket" },
+  ],
+  casa: [
+    { id: "pulizia", label: "🧽 Pulizia", cats: ["pulizia"] },
+    { id: "carta", label: "🧻 Carta e cucina", cats: ["carta_cucina"] },
+    { id: "igiene", label: "🧴 Bagno e igiene", cats: ["igiene"] },
+    { id: "farmacia", label: "💊 Farmacia", cats: ["farmacia"] },
+    { id: "altro", label: "💡 Varie", cats: [] },
+  ],
+};
 
 // ---------- Firebase ----------
 const fbApp = initializeApp(firebaseConfig);
@@ -34,7 +65,10 @@ let user = null;
 let unsubs = [];
 let loaded = false;
 let tab = "spesa";
-let filter = "all";
+let doorOpen = false;    // ante del mobile 3D aperte?
+let favs = new Set();    // ricette preferite (condivise tra voi due)
+let rFilter = "all", rCat = "", shownRecipe = null, rChecked = null;
+let ingMemo = new Map(); // stato degli ingredienti, si svuota a ogni cambiamento dei prodotti
 let seenShop = null;   // id già mostrati (per animare solo i nuovi)
 let seenInv = null;
 let bumpId = null;
@@ -47,7 +81,7 @@ const num = (v, def = 0) => { const n = parseFloat(String(v).replace(",", "."));
 const fmt = (n) => (Math.round(num(n) * 100) / 100).toString().replace(".", ",");
 const norm = (s) => String(s || "").trim().toLowerCase();
 const cap = (s) => s.trim().charAt(0).toUpperCase() + s.trim().slice(1);
-const placeOf = (it) => (it.place === "casa" ? "casa" : "frigo");
+const placeOf = (it) => (PLACES[it.place] ? it.place : "frigo");
 const findByName = (name) => items.find((i) => i.nameLower === norm(name));
 const emo = (it) => emojiFor(it.name, placeOf(it));
 const firstName = (u) => (u?.displayName || "").split(" ")[0] || (u?.email || "").split("@")[0];
@@ -148,10 +182,10 @@ function addToList(it, qty = 1, extra = {}) {
 }
 
 function buy(it, n, place) {
-  const prev = pick(it, ["qty", "onList", "listQty", "place"]);
+  const prev = pick(it, ["qty", "onList", "listQty", "place", "listAmt", "listFor"]);
   const wasLast = it.onList && items.filter((i) => i.onList).length === 1;
   const where = place || placeOf(it);
-  save(it.id, { qty: num(it.qty) + n, onList: false, listQty: 0, place: where });
+  save(it.id, { qty: num(it.qty) + n, onList: false, listQty: 0, place: where, listAmt: "", listFor: [] });
   haptic(25);
   const msg = wasLast ? `✓ ${it.name}: spesa finita! 🎉` : `✓ ${it.name} +${fmt(n)} ${PLACES[where].to}`;
   toast(msg, { fn: () => save(it.id, prev) });
@@ -159,8 +193,8 @@ function buy(it, n, place) {
 }
 
 function unlist(it) {
-  const prev = pick(it, ["onList", "listQty"]);
-  save(it.id, { onList: false, listQty: 0 });
+  const prev = pick(it, ["onList", "listQty", "listAmt", "listFor"]);
+  save(it.id, { onList: false, listQty: 0, listAmt: "", listFor: [] });
   haptic();
   toast(`${it.name} tolto dalla lista`, { fn: () => save(it.id, prev) });
 }
@@ -221,7 +255,7 @@ $("logoutBtn").onclick = () => { if (confirm("Vuoi uscire?")) signOut(auth); };
 
 onAuthStateChanged(auth, async (u) => {
   unsubs.forEach((f) => f()); unsubs = [];
-  loaded = false; seenShop = null; seenInv = null; items = []; byId = new Map();
+  loaded = false; seenShop = null; seenInv = null; items = []; byId = new Map(); favs = new Set(); ingMemo = new Map();
   if (!u) {
     user = null;
     $("app").classList.add("hidden");
@@ -245,14 +279,41 @@ onAuthStateChanged(auth, async (u) => {
     const old = byId;
     items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     byId = new Map(items.map((i) => [i.id, i]));
+    ingMemo = new Map();
     if (loaded) notifyPartner(snap, old);
+    const firstLoad = !loaded;
     loaded = true;
     render();
+    if (firstLoad && !snap.metadata.fromCache) migrateDispensa();
   }, (err) => {
     console.error(err);
     toast("Accesso negato al database: controlla le regole Firestore");
   }));
+  unsubs.push(onSnapshot(doc(db, "meta", "recipes"), (s) => {
+    favs = new Set(s.data()?.fav || []);
+    if (tab === "idee") renderIdee();
+  }, (err) => console.error(err)));
 });
+
+// Una volta sola: pasta, scatolame, bevande… passano dal Frigo alla nuova Dispensa
+async function migrateDispensa() {
+  try {
+    const ref = doc(db, "meta", "app");
+    const snap = await getDoc(ref);
+    if (snap.exists() && snap.data().dispensa) return;
+    const batch = writeBatch(db);
+    let n = 0;
+    items.forEach((it) => {
+      if (it.place && it.place !== "frigo") return;
+      if (productInfo(it.name)?.place !== "dispensa") return;
+      batch.update(doc(db, "items", it.id), { place: "dispensa" });
+      n++;
+    });
+    batch.set(ref, { dispensa: true }, { merge: true });
+    await batch.commit();
+    if (n) toast(`🥫 Ho spostato ${n} prodott${n === 1 ? "o" : "i"} nella nuova Dispensa`);
+  } catch (e) { console.error(e); }
+}
 
 // "Michelle ha comprato il latte 🎉" quando l'altra persona cambia qualcosa
 function notifyPartner(snap, old) {
@@ -280,16 +341,22 @@ function notifyPartner(snap, old) {
 function setTab(t) {
   if (t === tab) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   tab = t;
-  filter = "all";
   $("search").value = "";
   document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === t));
-  const inv = t !== "spesa";
-  $("tab-spesa").classList.toggle("hidden", inv);
+  const inv = INV_TABS.includes(t);
+  $("tab-spesa").classList.toggle("hidden", t !== "spesa");
   $("tab-inv").classList.toggle("hidden", !inv);
+  $("tab-idee").classList.toggle("hidden", t !== "idee");
   $("fab").classList.toggle("hidden", !inv);
-  const view = inv ? $("tab-inv") : $("tab-spesa");
+  const view = $(inv ? "tab-inv" : "tab-" + t);
   view.classList.remove("view"); void view.offsetWidth; view.classList.add("view");
-  if (inv) { seenInv = null; $("search").placeholder = `Cerca ${t === "frigo" ? "nel frigo" : "in casa"}…`; }
+  if (inv) {
+    seenInv = null;
+    $("search").placeholder = `Cerca ${PLACES[t].in}…`;
+    $("cab").dataset.place = t;
+    setDoor(false, true);
+    setTimeout(() => { if (tab === t) setDoor(true); }, reduced ? 0 : 380);  // le ante si aprono da sole
+  }
   haptic(5);
   render();
   window.scrollTo(0, 0);
@@ -315,9 +382,11 @@ function render() {
     low ? `${low} quasi finit${low === 1 ? "o" : "i"}` : null,
   ].filter(Boolean).join(" · ");
   setBadge("bSpesa", listN);
-  setBadge("bFrigo", items.filter((i) => placeOf(i) === "frigo" && status(i) === "out").length);
-  setBadge("bCasa", items.filter((i) => placeOf(i) === "casa" && status(i) === "out").length);
-  if (tab === "spesa") renderShopping(); else renderInventory();
+  INV_TABS.forEach((p) => setBadge("b-" + p, items.filter((i) => placeOf(i) === p && status(i) === "out" && !i.onList).length));
+  if (tab === "spesa") renderShopping();
+  else if (tab === "idee") renderIdee();
+  else renderInventory();
+  if ($("recipeSheet").open) renderRecipeSheet();
   bumpId = null;
 }
 
@@ -338,6 +407,9 @@ function renderShopping() {
     seenShop.add(i.id);
     const P = PLACES[placeOf(i)];
     const who = i.listBy ? `<span class="who" style="background:${avatarColor(i.listBy)}" title="Aggiunto da ${esc(i.listBy)}">${esc(i.listBy.charAt(0).toUpperCase())}</span>` : "";
+    const forR = (i.listFor || []).filter(Boolean);
+    const recipe = i.listAmt || forR.length
+      ? `<div class="meta rec">🍳 ${[i.listAmt, forR.length ? "per " + forR.join(", ") : ""].filter(Boolean).map(esc).join(" · ")}</div>` : "";
     return `
     <div class="swipe ${isNew ? "enter" : ""}" data-id="${i.id}">
       <div class="swipe-bg"><span>✓ Comprato</span><span>Togli ✕</span></div>
@@ -346,13 +418,14 @@ function renderShopping() {
         <span class="row-emoji">${emo(i)}</span>
         <div class="info">
           <div class="name">${esc(i.name)}</div>
-          <div class="meta">${P.icon} ${P.name} · ne avete ${qtyText(i.qty, i.unit)}</div>
+          <div class="meta">${P.icon} ${P.name} · ${num(i.qty) > 0 ? "ne avete " + qtyText(i.qty, i.unit) : "finito"}</div>
+          ${recipe}
         </div>
         <span class="qty-pill">×${qtyText(i.listQty || 1, i.unit)}</span>
         ${who}
       </div>
     </div>`;
-  }).join("") : emptyBox("🧺", "Lista vuota", "Scrivi qui sopra cosa serve 💕");
+  }).join("") : emptyBox("🧺", "Lista vuota", "Scrivi qui sopra cosa serve, o prendi un'idea dai Suggerimenti 💡");
 
   const order = { out: 0, low: 1 };
   const sugg = items.filter((i) => !i.onList && status(i) !== "ok")
@@ -363,49 +436,65 @@ function renderShopping() {
   ).join("");
 }
 
-function renderInventory() {
-  const place = tab;
-  const mine = items.filter((i) => placeOf(i) === place);
-  const counts = { ok: 0, low: 0, out: 0 };
-  mine.forEach((i) => counts[status(i)]++);
-  $("cOk").textContent = counts.ok; $("cLow").textContent = counts.low; $("cOut").textContent = counts.out;
-  document.querySelectorAll("#tiles .tile").forEach((t) => t.classList.toggle("active", t.dataset.f === filter));
-  $("filterNote").classList.toggle("hidden", filter === "all");
-  if (filter !== "all") {
-    $("filterNote").innerHTML = `<span>Solo: ${{ ok: "presenti", low: "quasi finiti", out: "finiti" }[filter]}</span><button type="button" data-f="all">Mostra tutti</button>`;
+// ---------- Frigo / Dispensa / Casa ----------
+function zoneOf(it, place) {
+  const cat = productInfo(it.name)?.cat;
+  const zones = ZONES[place];
+  return zones.find((z) => z.re?.test(it.name)) || (cat && zones.find((z) => z.cats.includes(cat))) || zones.find((z) => z.id === "altro");
+}
+
+function setDoor(open, instant) {
+  doorOpen = open;
+  const cab = $("cab");
+  cab.classList.toggle("instant", !!instant);
+  cab.classList.toggle("open", open);
+  if (open && !instant && !reduced) {
+    cab.classList.remove("fresh"); void cab.offsetWidth; cab.classList.add("fresh");
+    clearTimeout(setDoor.t); setDoor.t = setTimeout(() => cab.classList.remove("fresh"), 1800);
   }
+  $("cabHint").textContent = open ? "Tocca un prodotto per cambiarlo · tocca un'anta per chiudere" : "Tocca le ante per aprire 👆";
+}
 
-  if (!loaded) { $("invList").innerHTML = skeleton(4); return; }
+function renderCabinet(place, mine, q) {
+  const present = mine.filter((i) => status(i) !== "out");
+  const missing = mine.filter((i) => status(i) === "out");
+  // dentro: solo quello che c'è, diviso per ripiani
+  let idx = 0;
+  const shelves = ZONES[place].map((z) => {
+    const inZone = present.filter((i) => zoneOf(i, place) === z).sort(byName);
+    if (!inZone.length && !z.cls) return "";
+    const jars = inZone.map((i) => {
+      const st = status(i);
+      const hit = q && i.nameLower.includes(q);
+      return `<button type="button" class="jar ${st} ${q ? (hit ? "hit" : "dim") : ""}" data-edit="${i.id}" style="--i:${idx++}" title="${esc(i.name)} · ${fmt(i.qty)}">
+        <span class="je">${emo(i)}</span><span class="jq">${fmt(i.qty)}</span><span class="jn">${esc(i.name)}</span></button>`;
+    }).join("");
+    return `<div class="zone ${z.cls || ""}"><div class="zone-l">${z.label}</div><div class="zone-items">${jars || '<span class="zone-empty">vuoto</span>'}</div></div>`;
+  }).join("");
+  $("cabInside").innerHTML = present.length ? shelves
+    : `<div class="cab-empty"><span>${place === "frigo" ? "🥶" : "🕸️"}</span>${esc(PLACES[place].empty)}</div>`;
+  // il post-it sull'anta chiusa: cosa manca
+  const names = missing.map((i) => i.name).sort((a, b) => a.localeCompare(b, "it"));
+  $("postit").innerHTML = names.length
+    ? `<b>Manca:</b>${names.slice(0, 5).map((n) => `<span>• ${esc(n)}</span>`).join("")}${names.length > 5 ? `<span>+ altri ${names.length - 5}</span>` : ""}`
+    : `<b>Tutto ok!</b><span>Non manca niente 💚</span>`;
+  $("magnet").textContent = present.length ? `${present.length} dentro` : "vuoto";
+}
 
-  const q = norm($("search").value);
-  const order = { out: 0, low: 1, ok: 2 };
-  const list = mine
-    .filter((i) => filter === "all" || status(i) === filter)
-    .filter((i) => !q || i.nameLower.includes(q))
-    .sort((a, b) => order[status(a)] - order[status(b)] || byName(a, b));
-
-  const first = seenInv === null;
-  seenInv = seenInv || new Set();
-  if (!list.length) {
-    const E = PLACES[place].empty;
-    $("invList").innerHTML = mine.length
-      ? emptyBox("🔍", "Nessun risultato", q ? `Niente che contenga “${q}”` : "Niente in questa categoria")
-      : emptyBox(E[0], E[1], E[2]);
-    return;
-  }
-  $("invList").innerHTML = list.map((i) => {
-    const st = status(i);
-    const isNew = !first && !seenInv.has(i.id);
-    seenInv.add(i.id);
-    const qty = num(i.qty);
-    const capQ = Math.max(num(i.low, 1) * 3, 3);
-    const pct = qty <= 0 ? 0 : Math.max(8, Math.min(100, (qty / capQ) * 100));
-    return `
+function invRow(i, isNew) {
+  const st = status(i);
+  const qty = num(i.qty);
+  const capQ = Math.max(num(i.low, 1) * 3, 3);
+  const pct = qty <= 0 ? 0 : Math.max(8, Math.min(100, (qty / capQ) * 100));
+  const cart = i.onList
+    ? `<span class="in-list" title="È già nella lista">✓🛒</span>`
+    : `<button type="button" class="icon-btn ${st === "out" ? "hot" : ""}" data-tolist="${i.id}" aria-label="Metti in lista">🛒</button>`;
+  return `
     <div class="inv-row ${st} ${isNew ? "enter" : ""}">
       <button type="button" class="inv-main" data-edit="${i.id}">
-        <span class="badge-emoji">${emo(i)}</span>
+        <span class="badge-emoji">${emo(i)}<i class="st-ico">${{ ok: "✓", low: "!", out: "✕" }[st]}</i></span>
         <span class="info">
-          <span class="name">${esc(i.name)}${i.onList ? '<span class="mini-cart" title="In lista">🛒</span>' : ""}</span>
+          <span class="name">${esc(i.name)}</span>
           <span class="level"><i style="width:${pct}%"></i></span>
           <span class="meta"><span class="st">${STATUS_LABEL[st]}</span>${i.unit ? " · " + esc(i.unit) : ""}</span>
         </span>
@@ -415,18 +504,94 @@ function renderInventory() {
         <span class="count ${bumpId === i.id ? "bump" : ""}">${fmt(qty)}</span>
         <button type="button" data-inc="${i.id}" aria-label="più">+</button>
       </div>
-      ${i.onList ? "" : `<button type="button" class="icon-btn" data-tolist="${i.id}" aria-label="Metti in lista">🛒</button>`}
+      ${cart}
+    </div>`;
+}
+
+function renderInventory() {
+  const place = tab;
+  const mine = items.filter((i) => placeOf(i) === place);
+  const counts = { ok: 0, low: 0, out: 0 };
+  mine.forEach((i) => counts[status(i)]++);
+  $("cOk").textContent = counts.ok; $("cLow").textContent = counts.low; $("cOut").textContent = counts.out;
+
+  if (!loaded) { $("cabInside").innerHTML = ""; $("invSections").innerHTML = skeleton(4); return; }
+
+  const q = norm($("search").value);
+  renderCabinet(place, mine, q);
+
+  const first = seenInv === null;
+  seenInv = seenInv || new Set();
+  const list = mine.filter((i) => !q || i.nameLower.includes(q)).sort(byName);
+  if (!list.length) {
+    $("invSections").innerHTML = mine.length
+      ? emptyBox("🔍", "Nessun risultato", `Niente che contenga “${q}”`)
+      : emptyBox(PLACES[place].icon, PLACES[place].empty, "Tocca + in basso per aggiungere qualcosa");
+    return;
+  }
+  const SECS = [
+    ["out", "Mancano", "sono finiti"],
+    ["low", "Stanno finendo", "meglio ricomprarli"],
+    ["ok", "Ci sono", "tutto a posto"],
+  ];
+  $("invSections").innerHTML = SECS.map(([st, title, sub]) => {
+    const rows = list.filter((i) => status(i) === st);
+    if (!rows.length) return "";
+    const toBuy = rows.filter((i) => !i.onList).length;
+    const act = st !== "ok" && toBuy > 1 ? `<button type="button" class="sec-act" data-allin="${st}">🛒 Tutti in lista</button>` : "";
+    return `
+    <div class="sec ${st}" id="sec-${st}">
+      <div class="sec-h"><span class="sec-dot"></span>${title} <span class="count-pill">${rows.length}</span><small>${sub}</small>${act}</div>
+      <div class="list">${rows.map((i) => {
+        const isNew = !first && !seenInv.has(i.id);
+        seenInv.add(i.id);
+        return invRow(i, isNew);
+      }).join("")}</div>
     </div>`;
   }).join("");
 }
 
 $("search").addEventListener("input", renderInventory);
+$("cab").addEventListener("click", (e) => {
+  if (e.target.closest("[data-edit]")) return;           // tocco su un prodotto: lo gestisce il click globale
+  if (!e.target.closest(".cab-door") && doorOpen) return; // tocco dentro il mobile aperto
+  setDoor(!doorOpen);
+  haptic(12);
+});
+// il mobile si inclina un po' seguendo il dito / il mouse / il telefono
+(function tilt() {
+  const cab = $("cab");
+  let raf = 0, rx = 0, ry = 0;
+  const apply = () => { raf = 0; cab.style.setProperty("--rx", rx.toFixed(2) + "deg"); cab.style.setProperty("--ry", ry.toFixed(2) + "deg"); };
+  const set = (x, y) => { rx = Math.max(-8, Math.min(8, x)); ry = Math.max(-10, Math.min(10, y)); if (!raf) raf = requestAnimationFrame(apply); };
+  if (reduced) return;
+  $("cabStage").addEventListener("pointermove", (e) => {
+    const r = $("cabStage").getBoundingClientRect();
+    set(-((e.clientY - r.top) / r.height - 0.5) * 10, ((e.clientX - r.left) / r.width - 0.5) * 14);
+  });
+  $("cabStage").addEventListener("pointerleave", () => set(0, 0));
+  addEventListener("deviceorientation", (e) => {
+    if (e.beta == null || $("tab-inv").classList.contains("hidden")) return;
+    set(-(e.beta - 45) / 5, e.gamma / 4);
+  });
+})();
 document.addEventListener("click", (e) => {
-  const f = e.target.closest("[data-f]");
-  if (!f) return;
-  filter = filter === f.dataset.f ? "all" : f.dataset.f;
-  haptic(5);
-  renderInventory();
+  const j = e.target.closest("[data-jump]");
+  if (j) {
+    const sec = $("sec-" + j.dataset.jump);
+    if (sec) { sec.scrollIntoView({ behavior: "smooth", block: "start" }); sec.classList.remove("flash"); void sec.offsetWidth; sec.classList.add("flash"); }
+    else toast({ ok: "Non c'è niente qui 🤷", low: "Niente sta finendo 👍", out: "Non manca niente 💚" }[j.dataset.jump]);
+    haptic(5);
+    return;
+  }
+  const a = e.target.closest("[data-allin]");
+  if (a) {
+    const todo = items.filter((i) => placeOf(i) === tab && status(i) === a.dataset.allin && !i.onList);
+    const undos = todo.map((i) => addToList(i, 1));
+    burstFrom(a, ["🛒", "💖", "✨"]);
+    haptic(15);
+    toast(`🛒 ${todo.length} prodotti in lista`, { fn: () => undos.forEach((u) => u()) });
+  }
 });
 
 // ---------- Controlli comuni: stepper e selettori ----------
@@ -750,4 +915,258 @@ $("eDelete").onclick = () => {
   $("editSheet").close();
   editing = null;
   deleteItem(it);
+};
+
+// ---------- Suggerimenti: ricette ----------
+const CAT = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
+const R_FILTERS = [
+  ["all", "✨ Tutte"], ["can", "✅ Puoi farle ora"], ["almost", "🤏 Manca poco"], ["fast", "⚡ Veloci"], ["fav", "❤️ Preferite"],
+];
+
+// il prodotto di casa che corrisponde a un ingrediente (anche "Parmigiano" ↔ "Parmigiano Reggiano")
+function matchItem(ing) {
+  let best = null;
+  const better = (it) => !best || (status(best) === "out" && status(it) !== "out");
+  for (const a of ing.alts) {
+    const it = findByName(a);
+    if (it && better(it)) best = it;
+  }
+  if (best && status(best) !== "out") return best;
+  for (const a of ing.alts) {
+    const n = norm(a);
+    for (const it of items) {
+      if ((n.startsWith(it.nameLower + " ") || it.nameLower.startsWith(n + " ")) && better(it)) best = it;
+    }
+  }
+  return best;
+}
+
+// have = c'è · low = sta finendo · inlist = finito ma già in lista · out = finito · unknown = non lo segnate
+function ingState(ing) {
+  if (ingMemo.has(ing)) return ingMemo.get(ing);
+  const res = ingStateRaw(ing);
+  ingMemo.set(ing, res);
+  return res;
+}
+function ingStateRaw(ing) {
+  const it = matchItem(ing);
+  if (!it) return { st: "unknown", it: null };
+  const s = status(it);
+  if (s === "ok") return { st: "have", it };
+  if (s === "low") return { st: "low", it };
+  return { st: it.onList ? "inlist" : "out", it };
+}
+
+function recipeScore(r) {
+  const main = r.ingredients.filter((i) => !i.qb);
+  const have = main.filter((i) => { const s = ingState(i).st; return s === "have" || s === "low"; }).length;
+  return { have, total: main.length, missing: main.length - have };
+}
+
+const amtText = (qty, unit) => {
+  const q = qty >= 10 ? Math.round(qty) : Math.round(qty * 10) / 10;
+  return `${fmt(q)} ${unit}`.trim();
+};
+const scaled = (ing, serv) => (ing.qb ? "q.b." : amtText(ing.qty * serv / 2, ing.unit));
+
+function renderIdee() {
+  const q = norm($("rSearch").value);
+  $("rFilters").innerHTML = R_FILTERS.map(([id, label]) =>
+    `<button type="button" class="chip-f ${rFilter === id ? "on" : ""}" data-rf="${id}">${label}</button>`).join("");
+  $("rCats").innerHTML = [`<button type="button" class="chip-c ${!rCat ? "on" : ""}" data-rc="">🍽️ Tutte le categorie</button>`]
+    .concat(CATEGORIES.map((c) => `<button type="button" class="chip-c ${rCat === c.id ? "on" : ""}" data-rc="${c.id}" style="--h:${c.h}">${c.emoji} ${c.name}</button>`)).join("");
+
+  const scored = RECIPES.map((r, idx) => ({ r, idx, sc: recipeScore(r) }));
+  const canN = scored.filter((x) => x.sc.missing === 0).length;
+  $("ideeSub").textContent = `${RECIPES.length} ricette · dosi per 2` + (loaded && canN ? ` · ${canN} le potete fare subito` : "");
+
+  const list = scored.filter(({ r, sc }) => {
+    if (rCat && r.cat !== rCat) return false;
+    if (rFilter === "can" && sc.missing) return false;
+    if (rFilter === "almost" && !(sc.missing >= 1 && sc.missing <= 2)) return false;
+    if (rFilter === "fast" && r.min > 20) return false;
+    if (rFilter === "fav" && !favs.has(r.id)) return false;
+    if (q && !norm(r.name).includes(q) && !r.ingredients.some((i) => i.alts.some((a) => norm(a).includes(q)))) return false;
+    return true;
+  }).sort((a, b) => a.sc.missing - b.sc.missing || a.idx - b.idx);
+  renderIdee.list = list.map((x) => x.r);
+
+  $("rCount").textContent = list.length;
+  $("rGrid").innerHTML = list.length ? list.map(({ r, sc }) => {
+    const c = CAT[r.cat];
+    const pct = sc.total ? Math.round((sc.have / sc.total) * 100) : 0;
+    const can = sc.missing === 0;
+    const label = can ? "✅ Avete tutto" : sc.have ? `Avete ${sc.have} su ${sc.total}` : `${sc.total} ingredienti`;
+    return `
+    <button type="button" class="r-card ${can ? "can" : ""}" data-recipe="${r.id}" style="--h:${c.h}">
+      ${favs.has(r.id) ? '<span class="r-fav">❤️</span>' : ""}
+      <span class="r-emoji">${r.emoji}</span>
+      <span class="r-name">${esc(r.name)}</span>
+      <span class="r-meta">⏱ ${r.min} min · ${c.emoji} ${esc(c.name)}</span>
+      <span class="r-bar"><i style="width:${pct}%"></i></span>
+      <span class="r-have">${label}</span>
+    </button>`;
+  }).join("") : emptyBox(rFilter === "fav" ? "🤍" : "🍳",
+    rFilter === "fav" ? "Nessuna preferita" : "Nessuna ricetta",
+    rFilter === "fav" ? "Apri una ricetta e tocca il cuore" : rFilter === "can" ? "Segnate cosa avete in Frigo e Dispensa, o prova “Manca poco”" : "Prova a cercare qualcos'altro");
+}
+
+$("rSearch").addEventListener("input", renderIdee);
+document.addEventListener("click", (e) => {
+  const f = e.target.closest("[data-rf]");
+  const c = e.target.closest("[data-rc]");
+  const card = e.target.closest("[data-recipe]");
+  if (f) { rFilter = f.dataset.rf; haptic(5); renderIdee(); }
+  else if (c) {
+    rCat = c.dataset.rc; haptic(5); renderIdee();
+    $("rCats").querySelector(".on")?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  } else if (card) openRecipe(RECIPES.find((r) => r.id === card.dataset.recipe));
+});
+
+// 🎲 "Cosa cuciniamo?": una a caso, meglio se avete già gli ingredienti
+$("diceBtn").onclick = () => {
+  const pool = renderIdee.list?.length ? renderIdee.list : RECIPES;
+  const weights = pool.map((r) => { const s = recipeScore(r); return 1 + (s.total ? (s.have / s.total) * 4 : 0); });
+  let x = Math.random() * weights.reduce((a, b) => a + b, 0);
+  const r = pool.find((_, i) => (x -= weights[i]) <= 0) || pool[0];
+  const d = $("diceBtn");
+  d.classList.remove("roll"); void d.offsetWidth; d.classList.add("roll");
+  haptic(20);
+  setTimeout(() => openRecipe(r), reduced ? 0 : 550);
+};
+
+function openRecipe(r) {
+  if (!r) return;
+  shownRecipe = r;
+  $("rServ").value = 2;
+  // preselezionati: quello che è finito o che non segnate (tranne sale, olio & co.)
+  rChecked = r.ingredients.map((ing) => {
+    const st = ingState(ing).st;
+    return st === "out" || (st === "unknown" && !ing.qb);
+  });
+  $("rSteps").innerHTML = r.steps.map((s, i) => `<li data-stepi="${i}"><span class="sn">${i + 1}</span><span>${esc(s)}</span></li>`).join("");
+  renderRecipeSheet();
+  openSheet("recipeSheet");
+  $("recipeSheet").scrollTop = 0;
+}
+
+function renderRecipeSheet() {
+  const r = shownRecipe;
+  if (!r) return;
+  const c = CAT[r.cat];
+  const serv = Math.max(1, Math.round(num($("rServ").value, 2)));
+  $("rEmoji").textContent = r.emoji;
+  $("rTitle").textContent = r.name;
+  $("rMeta").textContent = `⏱ ${r.min} min · ${c.emoji} ${c.name}`;
+  $("rFav").textContent = favs.has(r.id) ? "❤️" : "🤍";
+  $("rFav").classList.toggle("on", favs.has(r.id));
+  const sc = recipeScore(r);
+  $("rHave").textContent = sc.missing === 0 ? "✅ avete tutto!" : `avete ${sc.have} su ${sc.total}`;
+  const TAG = { have: "✓ c'è", low: "! sta finendo", inlist: "🛒 già in lista", out: "✕ finito", unknown: "" };
+  $("rIng").innerHTML = r.ingredients.map((ing, i) => {
+    const { st, it } = ingState(ing);
+    const where = it ? PLACES[placeOf(it)].in : "";
+    const tag = st === "unknown" ? (ing.qb ? "" : "non segnato in casa") : `${TAG[st]}${st === "have" || st === "low" ? " " + where : ""}`;
+    const alt = ing.alts.length > 1 ? `<small class="alt">o ${ing.alts.slice(1).map(esc).join(", ")}</small>` : "";
+    return `
+    <label class="ing ${st}">
+      <input type="checkbox" data-ing="${i}" ${rChecked[i] ? "checked" : ""}>
+      <span class="ie">${emojiFor(ing.name, productInfo(ing.name)?.place || "dispensa")}</span>
+      <span class="in"><b>${esc(ing.name)}</b>${tag ? `<small class="is">${esc(tag)}</small>` : ""}${alt}</span>
+      <span class="iq">${esc(scaled(ing, serv))}</span>
+    </label>`;
+  }).join("");
+  const n = rChecked.filter(Boolean).length;
+  $("rAdd").disabled = !n;
+  $("rAdd").textContent = n ? `🛒 Metti ${n} ingredient${n === 1 ? "e" : "i"} in lista` : "Seleziona cosa comprare";
+}
+
+$("rIng").addEventListener("change", (e) => {
+  const cb = e.target.closest("[data-ing]");
+  if (!cb) return;
+  rChecked[+cb.dataset.ing] = cb.checked;
+  haptic(5);
+  renderRecipeSheet();
+});
+$("rServ").addEventListener("input", () => { if (num($("rServ").value) < 1) $("rServ").value = 1; renderRecipeSheet(); });
+$("rSel").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-sel]");
+  if (!b || !shownRecipe) return;
+  rChecked = shownRecipe.ingredients.map((ing) => {
+    const st = ingState(ing).st;
+    return b.dataset.sel === "all" ? true : b.dataset.sel === "none" ? false : (st === "out" || st === "unknown");
+  });
+  haptic(5);
+  renderRecipeSheet();
+});
+$("rSteps").addEventListener("click", (e) => {
+  const li = e.target.closest("[data-stepi]");
+  if (li) { li.classList.toggle("done"); haptic(8); }
+});
+$("rFav").onclick = () => {
+  const r = shownRecipe;
+  if (!r) return;
+  const on = !favs.has(r.id);
+  on ? favs.add(r.id) : favs.delete(r.id);
+  setDoc(doc(db, "meta", "recipes"), { fav: on ? arrayUnion(r.id) : arrayRemove(r.id) }, { merge: true })
+    .catch((err) => { console.error(err); toast("Errore: " + err.message); });
+  if (on) burstFrom($("rFav"), ["❤️", "💖", "💕"]);
+  haptic(12);
+  renderRecipeSheet();
+  renderIdee();
+};
+
+// unisce le quantità in lista: "180 g" + "200 g" = "380 g"; unità diverse restano separate
+function mergeAmt(old, add) {
+  if (!add) return old || "";
+  if (!old) return add;
+  const m = add.match(/^([\d,]+) (.+)$/);
+  const parts = old.split(" + ");
+  if (m) {
+    const k = parts.findIndex((p) => p.endsWith(" " + m[2]) && /^[\d,]+ /.test(p));
+    if (k >= 0) {
+      parts[k] = amtText(num(parts[k]) + num(m[1]), m[2]);
+      return parts.join(" + ");
+    }
+  }
+  return parts.concat(add).join(" + ");
+}
+
+$("rAdd").onclick = () => {
+  const r = shownRecipe;
+  if (!r) return;
+  const serv = Math.max(1, Math.round(num($("rServ").value, 2)));
+  const undos = [];
+  let n = 0;
+  r.ingredients.forEach((ing, i) => {
+    if (!rChecked[i]) return;
+    const amt = ing.qb ? "" : amtText(ing.qty * serv / 2, ing.unit);
+    const pieces = !ing.qb && ing.unit === "pz" ? Math.max(1, Math.ceil(ing.qty * serv / 2 - 1e-9)) : 1;
+    const it = matchItem(ing);
+    if (it) {
+      const prev = pick(it, ["onList", "listQty", "listBy", "listAmt", "listFor"]);
+      const was = !!it.onList;
+      save(it.id, {
+        onList: true,
+        listQty: was ? (ing.unit === "pz" ? num(it.listQty) + pieces : Math.max(1, num(it.listQty))) : pieces,
+        listBy: firstName(user),
+        listAmt: mergeAmt(was ? it.listAmt : "", amt),
+        listFor: [...new Set([...(was ? it.listFor || [] : []), r.name])],
+      });
+      undos.push(() => save(it.id, prev));
+    } else {
+      const id = create({
+        name: ing.name, nameLower: norm(ing.name), qty: 0, unit: "", low: 1,
+        place: productInfo(ing.name)?.place || "dispensa",
+        onList: true, listQty: pieces, listBy: firstName(user), listAmt: amt, listFor: [r.name],
+      });
+      undos.push(() => remove(id));
+    }
+    n++;
+  });
+  if (!n) return;
+  burstFrom($("rAdd"), ["🛒", "💖", "✨", r.emoji]);
+  haptic(20);
+  $("recipeSheet").close();
+  toast(`🛒 ${n} ingredient${n === 1 ? "e" : "i"} per ${r.name} in lista`, { fn: () => undos.forEach((u) => u()) });
 };

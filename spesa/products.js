@@ -1,5 +1,5 @@
 // Elenco di prodotti per i suggerimenti automatici.
-// "frigo" = cibo e bevande, "casa" = tutto il resto.
+// Ogni categoria finisce in "frigo", "dispensa" (cibo a temperatura ambiente) o "casa" (tutto il resto).
 // Per aggiungerne altri scrivili nella categoria giusta, separati da virgola.
 
 const CIBO = {
@@ -214,10 +214,20 @@ Snack per gatti, Snack per cani, Lettiera, Lettiera gatto, Sacchetti per cani, A
 const parse = (txt, place, cat) =>
   txt.split(",").map((s) => s.trim()).filter(Boolean).map((name) => ({ name, place, cat }));
 
+// Dove va ogni categoria di cibo (le altre vanno in dispensa)
+const FRIGO_CATS = new Set(["verdura", "erbe", "frutta", "latticini", "formaggi", "salumi", "carne", "pesce", "surgelati"]);
+// eccezioni: patate e cipolle stanno in dispensa, la pasta fresca e gli impasti pronti in frigo
+const TO_DISPENSA = /^(patat|cipolle|aglio|scalogn|banan)/i;
+const TO_FRIGO = /^(pasta fresca|gnocchi\b|tortellin|tortellon|ravioli|cappellett|agnolotti|pasta sfoglia|pasta brisé|pasta frolla|pasta per pizza|base per pizza|pasta fillo|gelat[oi]\b|ghiaccioli|coni gelato|budino|panna cotta|tiramisù|hummus|tofu|tempeh|seitan|burger vegetale|guacamole|salsa yogurt|spremuta|centrifugato|smoothie)/i;
+const foodPlace = (name, cat) => {
+  if (FRIGO_CATS.has(cat)) return TO_DISPENSA.test(name) ? "dispensa" : "frigo";
+  return TO_FRIGO.test(name) ? "frigo" : "dispensa";
+};
+
 // Elenco unico, senza doppioni
 const seen = new Set();
 export const PRODUCTS = [
-  ...Object.entries(CIBO).flatMap(([cat, t]) => parse(t, "frigo", cat)),
+  ...Object.entries(CIBO).flatMap(([cat, t]) => parse(t, "", cat).map((p) => ({ ...p, place: foodPlace(p.name, cat) }))),
   ...Object.entries(CASA).flatMap(([cat, t]) => parse(t, "casa", cat)),
 ].filter((p) => { const k = p.name.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
 
@@ -276,6 +286,12 @@ const BY_NAME = new Map(PRODUCTS.map((p) => [p.name.toLowerCase(), p]));
 const BY_FIRST = new Map();
 PRODUCTS.forEach((p) => { const f = p.name.toLowerCase().split(" ")[0]; if (!BY_FIRST.has(f)) BY_FIRST.set(f, p); });
 const cache = new Map();
+
+// Il prodotto dell'elenco che corrisponde a un nome (anche "Pasta Barilla" → Pasta), o null
+export function productInfo(name) {
+  const n = String(name || "").trim().toLowerCase();
+  return BY_NAME.get(n) || BY_FIRST.get(n.split(" ")[0]) || null;
+}
 
 export function emojiFor(name, place) {
   const n = String(name || "").trim().toLowerCase();

@@ -1,7 +1,7 @@
 # 🛒🧊 Spesa & Frigo
 
-App privata per due persone: lista della spesa, "comprato" con la quantità, e situazione del frigo
-(🟢 presente, 🟡 sta finendo, 🔴 finito). Si aggiorna in tempo reale su entrambi i telefoni.
+App privata per due persone: lista della spesa, "comprato" con la quantità, situazione di frigo, dispensa e casa
+(🟢 c'è, 🟡 sta finendo, 🔴 finito) e ricette che mettono gli ingredienti in lista da sole. Si aggiorna in tempo reale su entrambi i telefoni.
 
 - `spesa/` – l'app (HTML + JS, niente da installare)
 - `spesa/config.js` – **l'unico file da modificare**
@@ -41,18 +41,26 @@ Apri il link, entra con Google, poi **Condividi → Aggiungi a Home** (iPhone) o
 
 ## Uso
 - **🛒 Spesa**: scrivi cosa serve (dalla prima lettera escono i suggerimenti con l'icona), scegli quantità e
-  🧊 Frigo / 🏠 Casa, poi **+**. Nella lista: **scorri a destra = comprato**, **scorri a sinistra = togli**,
+  🧊 Frigo / 🥫 Dispensa / 🏠 Casa, poi **+**. Nella lista: **scorri a destra = comprato**, **scorri a sinistra = togli**,
   oppure tocca il cerchio per scegliere quante ne hai prese. Quando la lista si svuota parte la festa 🎉.
-- **🧊 Frigo / 🏠 Casa**: `+` / `−` per la quantità, tocca un alimento per modificarlo, il **+ rosa** in basso
-  per aggiungerne uno. I tre riquadri in alto (presenti / pochi / finiti) filtrano la lista.
+- **🧊 Frigo / 🥫 Dispensa / 🏠 Casa**: in alto c'è il mobile in 3D. Le ante si aprono da sole e dentro vedi
+  solo quello che c'è, diviso per ripiani (🟡 alone giallo = sta finendo). Sull'anta chiusa il post-it dice cosa manca.
+  Sotto ci sono tre elenchi: 🔴 **Mancano**, 🟡 **Stanno finendo**, 🟢 **Ci sono**, con `+` / `−` e 🛒 per metterli
+  in lista ("Tutti in lista" li aggiunge tutti insieme). Tocca un prodotto per modificarlo, il **+ rosa** per aggiungerne uno.
+- **💡 Suggerimenti**: oltre 250 ricette divise per categoria (colazione, primi, secondi, contorni, snack, dolci…),
+  con dosi per 2 persone (si possono cambiare). Prima compaiono quelle per cui avete già gli ingredienti;
+  i filtri "Puoi farle ora", "Manca poco", "Veloci" e "Preferite" (❤️, condivise tra voi due) aiutano a scegliere,
+  🎲 ne propone una a caso. Nella ricetta sono già spuntati gli ingredienti che mancano: **Metti in lista** li aggiunge
+  alla spesa con le quantità (e se un ingrediente è già in lista le quantità si sommano).
 - Quasi ogni azione ha **Annulla** nel messaggio in basso. Quando l'altra persona cambia qualcosa compare
   un avviso ("💕 Michelle ha comprato il latte").
-- L'elenco dei prodotti suggeriti è in `spesa/products.js`.
+- L'elenco dei prodotti suggeriti è in `spesa/products.js`, le ricette in `spesa/recipes.js`
+  (il formato è spiegato in cima al file: per aggiungerne una basta scriverla lì).
 
 > Nota: i valori in `config.js` non sono segreti (Firebase è fatto così), quindi va bene anche se
 > il repository è pubblico. La sicurezza la fanno le regole di Firestore.
 
 ## Aggiornare il codice
-Quando modifichi i file in `spesa/`, aumenta il numero `?v=` (in `index.html` e nei due `import` in cima
+Quando modifichi i file in `spesa/`, aumenta il numero `?v=` (in `index.html` e negli `import` in cima
 a `app.js`): così i telefoni scaricano subito la versione nuova invece di usare quella in memoria.
 I suggerimenti automatici dei prodotti sono in `spesa/products.js`.
