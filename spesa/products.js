@@ -211,14 +211,83 @@ Cibo per gatti, Cibo per cani, Crocchette per gatti, Crocchette per cani, Scatol
 Snack per gatti, Snack per cani, Lettiera, Lettiera gatto, Sacchetti per cani, Antiparassitario, Tappetini per cani`,
 };
 
-const parse = (txt, place) => txt.split(",").map((s) => s.trim()).filter(Boolean).map((name) => ({ name, place }));
+const parse = (txt, place, cat) =>
+  txt.split(",").map((s) => s.trim()).filter(Boolean).map((name) => ({ name, place, cat }));
 
 // Elenco unico, senza doppioni
 const seen = new Set();
 export const PRODUCTS = [
-  ...Object.values(CIBO).flatMap((t) => parse(t, "frigo")),
-  ...Object.values(CASA).flatMap((t) => parse(t, "casa")),
+  ...Object.entries(CIBO).flatMap(([cat, t]) => parse(t, "frigo", cat)),
+  ...Object.entries(CASA).flatMap(([cat, t]) => parse(t, "casa", cat)),
 ].filter((p) => { const k = p.name.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+
+// ---------- Icone ----------
+const CAT_EMOJI = {
+  verdura: "🥬", erbe: "🌿", frutta: "🍎", pasta: "🍝", riso_cereali: "🍚", forno: "🍞", colazione_dolci: "🍪",
+  latticini: "🥛", formaggi: "🧀", salumi: "🥓", carne: "🥩", pesce: "🐟", surgelati: "❄️", dispensa: "🥫",
+  condimenti: "🫒", cucina: "🌾", frutta_secca_snack: "🥜", bevande: "🥤", bambini: "🍼",
+  pulizia: "🧽", carta_cucina: "🧻", igiene: "🧴", farmacia: "💊", casa_varie: "💡", animali: "🐾",
+};
+// parole chiave → icona più precisa (l'ordine conta: le più specifiche prima)
+const KW = [
+  [/^(pastiglie lavastoviglie|capsule lavatrice|sale lavastoviglie|gel lavastoviglie|detersivo lavastoviglie)/, "🫧"],
+  [/^(detersivo|detergente|sgrassatore|candeggina|anticalcare|ammorbidente|brillantante|igienizzante|smacchiatore|disincrostante)/, "🧴"],
+  [/^(carta igienica|rotoloni|carta da cucina|fazzolett|tovaglioli)/, "🧻"],
+  [/^(sapone|saponetta|bagnoschiuma|docciaschiuma|shampoo|balsamo)/, "🧼"],
+  [/^(spazzolino|dentifricio|filo interdentale|collutorio|testine)/, "🪥"],
+  [/^(spugn|panni |panno|strofinacci)/, "🧽"], [/^(scopa|mocio|scopino|spazzolone|paletta)/, "🧹"],
+  [/^(sacchi|sacchetti per cani|sacchetti umido|sacchetti compostabili)/, "🗑️"], [/^candel/, "🕯️"],
+  [/^lampadin/, "💡"], [/^(pile|batterie)/, "🔋"], [/^(cerotti|garze)/, "🩹"], [/^termometro/, "🌡️"],
+  [/^(tachipirina|paracetamolo|ibuprofene|aspirina|moment|oki|antistaminico|vitamine|integratori|magnesio|fermenti)/, "💊"],
+  [/gatt/, "🐱"], [/\bcani\b/, "🐶"], [/^(crema (viso|mani|corpo|solare)|deodorante|profumo|lacca)/, "🧴"],
+  [/^ghiaccio/, "🧊"], [/^patat/, "🥔"], [/^(cipoll|scalogn|porri)/, "🧅"], [/^aglio/, "🧄"], [/^carot/, "🥕"],
+  [/^pomodor/, "🍅"], [/^melanzan/, "🍆"], [/^peperoncin/, "🌶️"], [/^(peperon|friggitell)/, "🫑"], [/^mais/, "🌽"],
+  [/^(broccol|cavol|cime di rapa)/, "🥦"], [/^fungh/, "🍄"], [/^(cetriol|zucchin)/, "🥒"], [/^zucca/, "🎃"],
+  [/^(insalata|lattuga|rucola|radicchio|valeriana|songino|spinaci|bietole|scarola|indivia|cicoria|riccia)/, "🥬"],
+  [/^avocado/, "🥑"], [/^(mele|mela)\b/, "🍎"], [/^pere\b/, "🍐"], [/^banan/, "🍌"], [/^(aranc|mandarin|clementin)/, "🍊"],
+  [/^(limon|lime)/, "🍋"], [/^uva\b/, "🍇"], [/^fragol/, "🍓"], [/^cilieg/, "🍒"], [/^(pesch|nettarin|albicocc)/, "🍑"],
+  [/^(melone|anguria|cocomero)/, "🍉"], [/^ananas/, "🍍"], [/^kiwi/, "🥝"], [/^mango/, "🥭"], [/^cocco/, "🥥"],
+  [/^(mirtill|frutti di bosco|lampon|more\b)/, "🫐"], [/^castagn/, "🌰"],
+  [/^(pancarrè|pane in cassetta|pane per tramezzini)/, "🍞"], [/^(pane|baguette|filone|ciabatta|rosette|michette|panini)( |$)/, "🥖"],
+  [/^(croissant|cornett|brioche)/, "🥐"], [/^(pizza|base per pizza)/, "🍕"],
+  [/^(pasta( |$)|pasta di|pasta all|pasta integrale|pasta senza|pasta fresca|pasta ripiena|spaghett|penne|pennette|rigaton|fusill|farfall|linguin|tagliatell|tagliolin|lasagn|maccheron|bucatin|pastina|elicoidal|paccher|orecchiett|tortellin|tortellon|ravioli|gnocch|mezze maniche|mezze penne|sedan|trofie|conchigli|ditali|bavette|fettuccin|pappardell|tortiglion|casarecce|strozzapreti|gemelli|cappellett|agnolotti|cannelloni|noodles|udon|ramen)/, "🍝"],
+  [/^riso/, "🍚"], [/^(uova|uovo|albume)/, "🥚"], [/^(latte|yogurt|kefir|skyr|panna)\b/, "🥛"], [/^(burro|margarina)\b/, "🧈"],
+  [/^(formaggio|parmigiano|grana|pecorino|mozzarell|burrata|ricotta|mascarpone|stracchino|crescenza|scamorza|provol|fontina|asiago|emmental|gorgonzola|brie|feta|taleggio|sottilette|philadelphia|robiola|caciocavallo|gouda)/, "🧀"],
+  [/^(prosciutto|pancetta|speck|guanciale|salam|mortadella|bresaola|coppa|lardo)/, "🥓"],
+  [/^(pollo|petto di pollo|cosce di pollo|sovracosce|ali di pollo|fusi di pollo|tacchino|petto di tacchino|nuggets)/, "🍗"],
+  [/^hamburger/, "🍔"], [/^(wurstel|würstel|salsicc|salamella)/, "🌭"],
+  [/^(bistecca|manzo|carne|vitello|fiorentina|tagliata|arrosto|spezzatino|maiale|braciole|costine|agnello|fettine|macinato|filetto di manzo|roast beef|controfiletto)/, "🥩"],
+  [/^(gamber|mazzancolle|scampi)/, "🦐"], [/^(calamar|polpo|seppi|totani|moscardini)/, "🦑"],
+  [/^(cozze|vongole|ostriche|capesante)/, "🦪"], [/^granchio/, "🦀"],
+  [/^(salmone|pesce|merluzzo|orata|branzino|spigola|tonno|trota|sogliola|baccalà|sgombro|alici|acciughe|sardine|nasello|platessa|cernia)/, "🐟"],
+  [/^miele/, "🍯"], [/^(cioccolat|cacao|crema di nocciole|gocce di cioccolato)/, "🍫"],
+  [/^(biscott|fette biscottate|crackers|wafer|amaretti|cantucci|savoiardi|pavesini|grissini)/, "🍪"],
+  [/^(gelato|ghiacciol|coni gelato)/, "🍨"], [/^(torta|crostat|plumcake|muffin|panettone|pandoro|colomba|tiramisù|pan di spagna)/, "🍰"],
+  [/^(caramell|liquirizia|chewing)/, "🍬"], [/^popcorn/, "🍿"], [/^(patatine|chips|tortilla chips)/, "🥔"],
+  [/^(noci|nocciole|mandorle|arachidi|pistacchi|anacardi|frutta secca|burro di arachidi)/, "🥜"],
+  [/^(tè freddo|coca cola|pepsi|aranciata|limonata|chinotto|gassosa|sprite|fanta|energy|acqua tonica)/, "🥤"],
+  [/^(caffè|orzo solubile|ginseng)/, "☕"], [/^(tè|tisana|camomilla|infuso)/, "🍵"], [/^acqua( |$)/, "💧"],
+  [/^(vino|lambrusco)/, "🍷"], [/^(prosecco|spumante|champagne)/, "🥂"], [/^birra/, "🍺"],
+  [/^(succo|spremuta|centrifugato|smoothie)/, "🧃"],
+  [/^(gin|vodka|rum|whisky|limoncello|amaro|grappa|aperol|campari|martini|vermouth|liquore|spritz)\b/, "🍸"],
+  [/^sale\b/, "🧂"], [/^(olio|olive)/, "🫒"], [/^(farina|lievito|zucchero|amido|fecola|maizena|semola)/, "🌾"],
+];
+const BY_NAME = new Map(PRODUCTS.map((p) => [p.name.toLowerCase(), p]));
+const BY_FIRST = new Map();
+PRODUCTS.forEach((p) => { const f = p.name.toLowerCase().split(" ")[0]; if (!BY_FIRST.has(f)) BY_FIRST.set(f, p); });
+const cache = new Map();
+
+export function emojiFor(name, place) {
+  const n = String(name || "").trim().toLowerCase();
+  if (!n) return "🛒";
+  const key = n + "|" + place;
+  if (cache.has(key)) return cache.get(key);
+  let e = KW.find(([re]) => re.test(n))?.[1];
+  if (!e) { const p = BY_NAME.get(n) || BY_FIRST.get(n.split(" ")[0]); if (p) e = CAT_EMOJI[p.cat]; }
+  if (!e) e = place === "casa" ? "🏠" : "🍽️";
+  cache.set(key, e);
+  return e;
+}
 
 // I più comuni: compaiono per primi nei suggerimenti
 export const POPULAR = new Set(`Acqua naturale, Acqua frizzante, Banane, Biscotti, Burro, Caffè, Carne macinata, Carote,

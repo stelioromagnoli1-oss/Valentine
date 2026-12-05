@@ -40,13 +40,14 @@ Apri il link, entra con Google, poi **Condividi → Aggiungi a Home** (iPhone) o
 **⋮ → Aggiungi a schermata Home** (Android): sembrerà un'app vera.
 
 ## Uso
-- **🛒 Spesa**: scrivi cosa serve e quanto. Al supermercato premi **✓ Comprato**, scegli quante ne hai
-  prese e finiscono direttamente nel frigo. Sopra trovi i suggerimenti degli alimenti finiti/quasi finiti.
-- **Suggerimenti**: scrivi le prime lettere (es. "p") e compaiono i prodotti (pasta, patate, pane…),
-  con più di 1000 prodotti e varianti (cipolle rosse/gialle, tipi di pasta…). Toccandone uno, Frigo/Casa
-  si sceglie da solo. L'elenco è in `spesa/products.js`.
-- **🧊 Frigo / 🏠 Casa**: `+` / `−` quando usate o aggiungete qualcosa. "Pochi se ≤" decide quando un alimento
-  diventa giallo (es. Uova → 2). Con ✎ modifichi nome, unità, soglia o elimini.
+- **🛒 Spesa**: scrivi cosa serve (dalla prima lettera escono i suggerimenti con l'icona), scegli quantità e
+  🧊 Frigo / 🏠 Casa, poi **+**. Nella lista: **scorri a destra = comprato**, **scorri a sinistra = togli**,
+  oppure tocca il cerchio per scegliere quante ne hai prese. Quando la lista si svuota parte la festa 🎉.
+- **🧊 Frigo / 🏠 Casa**: `+` / `−` per la quantità, tocca un alimento per modificarlo, il **+ rosa** in basso
+  per aggiungerne uno. I tre riquadri in alto (presenti / pochi / finiti) filtrano la lista.
+- Quasi ogni azione ha **Annulla** nel messaggio in basso. Quando l'altra persona cambia qualcosa compare
+  un avviso ("💕 Michelle ha comprato il latte").
+- L'elenco dei prodotti suggeriti è in `spesa/products.js`.
 
 > Nota: i valori in `config.js` non sono segreti (Firebase è fatto così), quindi va bene anche se
 > il repository è pubblico. La sicurezza la fanno le regole di Firestore.
