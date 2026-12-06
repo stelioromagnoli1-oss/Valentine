@@ -10,9 +10,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Casina">
 <title>Casina · Spesa & Frigo</title>
-<link rel="manifest" href="manifest.json?v=9">
-<link rel="icon" href="icon-192.png?v=9">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=9">
+<link rel="manifest" href="manifest.json?v=10">
+<link rel="icon" href="icon-192.png?v=10">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
@@ -44,6 +44,7 @@ body{--accent:#e2476f;--accent2:#f7849a;
   --shadow-lg:0 12px 30px var(--accent-glow);
   transition:background-color .3s}
 body[data-tab=frigo]{--accent:#2e84c6;--accent2:#6ab3e6}
+body[data-tab=frigo][data-sub=freezer]{--accent:#4f6fd6;--accent2:#93a9f0}
 body[data-tab=dispensa]{--accent:#b56f35;--accent2:#dea36a}
 body[data-tab=casa]{--accent:#1f9186;--accent2:#5cc2b4}
 body[data-tab=idee]{--accent:#7a5ad3;--accent2:#b291ee}
@@ -371,13 +372,25 @@ dialog::backdrop{background:rgba(22,12,20,.42);animation:fadeIn .15s ease}
 .cab[data-place=casa]{--cab-body:linear-gradient(180deg,#d6ebe4,#bcd9cf);--cab-door:linear-gradient(135deg,#fbfffd,#e6f3ee);
   --cab-door-back:#eef7f3;--cab-handle:radial-gradient(circle at 35% 35%,#c9f1ea,#2aa596 60%,#16695f);
   --cab-in:linear-gradient(180deg,#ffffff,#eef6f3);--shelf:#f7fbfa;--shelf-edge:#8fd0c5;--cab-led:#ffffff}
-.cab:not([data-place=frigo]) .handle{width:15px;height:15px;border-radius:50%;top:47%}
-.cab:not([data-place=frigo]) .door-face.front::after{content:"";position:absolute;inset:16px 13px;border-radius:9px;
+.cab[data-place=freezer]{--cab-body:linear-gradient(180deg,#eaf2fb,#cbd9ea);
+  --cab-door:radial-gradient(ellipse at 25% 12%,rgba(255,255,255,.95),transparent 45%),radial-gradient(ellipse at 80% 88%,rgba(196,222,250,.7),transparent 50%),linear-gradient(135deg,#f8fbff,#e2ecf7 60%,#d2e0ef);
+  --cab-door-back:repeating-linear-gradient(180deg,transparent 0 70px,rgba(255,255,255,.9) 70px 76px,rgba(150,185,220,.45) 76px 78px),#e3edf8;
+  --cab-handle:linear-gradient(90deg,#b9c6d6,#f6f9fc,#a9b8ca);
+  --cab-in:radial-gradient(circle,rgba(255,255,255,.95) 0 1.5px,transparent 2.5px) 0 0/30px 30px,linear-gradient(180deg,#f3faff,#d9ecfb 50%,#c2dcf3);
+  --shelf:rgba(215,235,252,.9);--shelf-edge:rgba(120,165,215,.8);--cab-led:#dff4ff;
+  --cab-wall:repeating-linear-gradient(90deg,transparent 0 20px,rgba(255,255,255,.35) 20px 21px)}
+.zone.ice{margin-bottom:8px;padding-bottom:4px}
+.zone.ice::after{display:none}
+.zone.ice .zone-items{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(190,220,248,.6));border:2px solid rgba(255,255,255,.95);
+  border-radius:8px 8px 14px 14px;padding:4px;box-shadow:inset 0 -14px 18px rgba(140,185,230,.35),0 3px 6px rgba(60,100,150,.12)}
+.cab:not([data-place=frigo]):not([data-place=freezer]) .handle{width:15px;height:15px;border-radius:50%;top:47%}
+.cab:not([data-place=frigo]):not([data-place=freezer]) .door-face.front::after{content:"";position:absolute;inset:16px 13px;border-radius:9px;
   border:3px solid rgba(0,0,0,.1);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
-.cab:not([data-place=frigo]) .postit,.cab:not([data-place=frigo]) .magnet{z-index:1}
+.cab:not([data-place=frigo]):not([data-place=freezer]) .postit,.cab:not([data-place=frigo]):not([data-place=freezer]) .magnet{z-index:1}
 @media (prefers-color-scheme: dark){
   .cab[data-place=frigo]{--cab-body:linear-gradient(180deg,#59636f,#3c444f);--cab-door:linear-gradient(135deg,#7b8794,#5b6672 60%,#4c5661)}
   .cab[data-place=casa]{--cab-body:linear-gradient(180deg,#5c7a71,#45625a);--cab-door:linear-gradient(135deg,#86a99e,#6b8f84)}
+  .cab[data-place=freezer]{--cab-body:linear-gradient(180deg,#5a6b80,#3d4a5c);--cab-door:radial-gradient(ellipse at 25% 12%,rgba(255,255,255,.25),transparent 45%),linear-gradient(135deg,#8293a8,#627389 60%,#526278)}
 }
 
 /* ============ SUGGERIMENTI (ricette) ============ */
@@ -531,6 +544,38 @@ i.muted{background:var(--bg2);color:var(--muted)}
 .sr-info small{display:block;color:var(--muted);font-size:12px;font-weight:600}
 .sr-b{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;align-items:center}
 .sr-pl{font-size:12px;color:var(--muted);font-weight:700}
+
+/* ---------- Frigo / Freezer ---------- */
+.subseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg2);border-radius:18px;padding:4px;margin-bottom:12px}
+.subseg button{position:relative;border:none;background:none;border-radius:14px;padding:10px 8px;font-weight:900;font-size:15px;color:var(--muted);
+  display:flex;align-items:center;justify-content:center;gap:6px;transition:background .2s,color .2s,transform .15s}
+.subseg button.on{background:var(--card);color:var(--accent);box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.subseg small{font-size:12px;font-weight:800;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 7px}
+.subseg small:empty{display:none}
+.subseg em{font-style:normal;position:absolute;top:3px;right:6px;min-width:18px;height:18px;border-radius:9px;background:var(--out);color:#fff;
+  font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.seg.places{display:grid;grid-template-columns:repeat(4,1fr);width:100%;border-radius:18px}
+.seg.places button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px;font-size:12.5px;border-radius:14px}
+.seg.places button span{font-size:19px;line-height:1.2}
+/* ---------- Trascina ---------- */
+.jar,.inv-main{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.dragging{opacity:.3}
+body.is-dragging{cursor:grabbing;-webkit-user-select:none;user-select:none}
+.drag-ghost{position:fixed;left:0;top:0;z-index:60;pointer-events:none;width:90px;margin:-58px 0 0 -45px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.drag-ghost .dg-e{font-size:46px;line-height:1;filter:drop-shadow(0 10px 10px rgba(0,0,0,.3));animation:pop .25s ease}
+.drag-ghost .dg-n{font-size:11px;font-weight:900;background:var(--card);color:var(--text);padding:2px 8px;border-radius:999px;box-shadow:var(--shadow);
+  max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dock{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + var(--safe-b));z-index:40;padding:10px 12px 12px;background:var(--card);
+  border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.18);transform:translateY(calc(100% + var(--nav-h) + var(--safe-b) + 40px));
+  visibility:hidden;transition:transform .18s ease,visibility 0s linear .18s;pointer-events:none}
+.dock.show{transform:none;visibility:visible;transition:transform .18s ease;pointer-events:auto}
+.dock-t{text-align:center;font-size:12.5px;font-weight:800;color:var(--muted);margin-bottom:8px}
+.dock-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:520px;margin:0 auto}
+.dock-b{border-radius:16px;background:var(--bg2);padding:10px 2px 8px;text-align:center;font-size:11.5px;font-weight:800;color:var(--text);
+  transition:transform .12s,background .12s,color .12s,opacity .12s}
+.dock-b span{display:block;font-size:24px;line-height:1.25}
+.dock-b.here{opacity:.35}
+.dock-b.over,.subseg button.over{background:var(--accent);color:#fff;transform:scale(1.07)}
 </style>
 </head>
 <body data-tab="spesa">
@@ -595,6 +640,10 @@ i.muted{background:var(--bg2);color:var(--muted)}
 
     <!-- ======== FRIGO / DISPENSA / CASA ======== -->
     <section id="tab-inv" class="view hidden">
+      <div class="subseg hidden" id="subSeg">
+        <button type="button" data-sub="frigo" data-drop="frigo">🧊 Frigo <small></small><em class="hidden"></em></button>
+        <button type="button" data-sub="freezer" data-drop="freezer">❄️ Freezer <small></small><em class="hidden"></em></button>
+      </div>
       <div class="tiles" id="tiles">
         <button class="tile ok" data-jump="ok"><b id="cOk">0</b><span>🟢 Ci sono</span></button>
         <button class="tile low" data-jump="low"><b id="cLow">0</b><span>🟡 Pochi</span></button>
@@ -633,6 +682,18 @@ i.muted{background:var(--bg2);color:var(--muted)}
 
   <button class="fab hidden" id="fab" aria-label="Aggiungi">+</button>
 
+  <!-- compare mentre trascini un prodotto -->
+  <div class="dock" id="dock" aria-hidden="true">
+    <div class="dock-t" id="dockT">Lascialo dove vuoi spostarlo</div>
+    <div class="dock-row">
+      <div class="dock-b" data-drop="frigo"><span>🧊</span>Frigo</div>
+      <div class="dock-b" data-drop="freezer"><span>❄️</span>Freezer</div>
+      <div class="dock-b" data-drop="dispensa"><span>🥫</span>Dispensa</div>
+      <div class="dock-b" data-drop="casa"><span>🏠</span>Casa</div>
+      <div class="dock-b" data-drop="list"><span>🛒</span>In lista</div>
+    </div>
+  </div>
+
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="spesa"><span class="nav-ico">🛒</span>Spesa<span class="nbadge hidden" id="bSpesa"></span></button>
     <button class="nav-btn" data-tab="frigo"><span class="nav-ico">🧊</span>Frigo<span class="nbadge red hidden" id="b-frigo"></span></button>
@@ -658,10 +719,11 @@ i.muted{background:var(--bg2);color:var(--muted)}
     </div>
     <div class="quick" id="buyQuick"></div>
     <div class="center" style="margin-top:12px">
-      <div class="seg" id="buyPlace">
-        <button type="button" data-place="frigo">🧊 Frigo</button>
-        <button type="button" data-place="dispensa">🥫 Dispensa</button>
-        <button type="button" data-place="casa">🏠 Casa</button>
+      <div class="seg places" id="buyPlace">
+        <button type="button" data-place="frigo"><span>🧊</span>Frigo</button>
+        <button type="button" data-place="freezer"><span>❄️</span>Freezer</button>
+        <button type="button" data-place="dispensa"><span>🥫</span>Dispensa</button>
+        <button type="button" data-place="casa"><span>🏠</span>Casa</button>
       </div>
     </div>
     <div class="btns">
@@ -731,10 +793,11 @@ i.muted{background:var(--bg2);color:var(--muted)}
       <button type="button" data-step="1" data-for="eLow">+</button>
     </div>
     <label class="lab">Dove sta</label>
-    <div class="seg" id="editPlace">
-      <button type="button" data-place="frigo">🧊 Frigo</button>
-      <button type="button" data-place="dispensa">🥫 Dispensa</button>
-      <button type="button" data-place="casa">🏠 Casa</button>
+    <div class="seg places" id="editPlace">
+      <button type="button" data-place="frigo"><span>🧊</span>Frigo</button>
+      <button type="button" data-place="freezer"><span>❄️</span>Freezer</button>
+      <button type="button" data-place="dispensa"><span>🥫</span>Dispensa</button>
+      <button type="button" data-place="casa"><span>🏠</span>Casa</button>
     </div>
     <div class="btns">
       <button type="button" class="btn danger" id="eDelete">🗑️</button>
@@ -787,6 +850,6 @@ i.muted{background:var(--bg2);color:var(--muted)}
 
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script type="module" src="app.js?v=9"></script>
+<script type="module" src="app.js?v=10"></script>
 </body>
 </html>

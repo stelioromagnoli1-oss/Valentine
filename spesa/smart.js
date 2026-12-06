@@ -2,7 +2,7 @@
 //   «ho comprato 2 melanzne un pacco di pasta tortiglioni e 4 banane»
 //   «è finito il latte, sta finendo il caffè»   «serve la carta igienica e lo scottex»
 // parseMessage() restituisce l'elenco di cosa fare; le scritture sul database le fa app.js.
-import { PRODUCTS, POPULAR } from "./products.js?v=9";
+import { PRODUCTS, POPULAR } from "./products.js?v=10";
 
 const deacc = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
 const words = (s) => s.split(" ").filter(Boolean);
@@ -20,7 +20,8 @@ const FILLER = new Set([...STOP, ...words(
   "metti mettere mettilo mettila mettili mettile mettici aggiungi aggiungere aggiungilo aggiungila aggiungili aggiungile " +
   "inserisci segna segnalo segnala segnali scrivi scrivilo segnati oggi ieri domani stamattina stasera adesso ora appena gia " +
   "mio mia miei mie tuo tua nostro nostra nostri nostre quello quella quelli quelle questo questa questi queste " +
-  "cosa cose roba prodotto prodotti qualcosa tipo vero proprio davvero molto tanto tanta tanti tante c n s era erano")]);
+  "cosa cose roba prodotto prodotti qualcosa tipo vero proprio davvero molto tanto tanta tanti tante c n s era erano " +
+  "congelare congela congelalo congelala congelali congelale")]);
 const SEP = setOf("e ed poi piu oppure o + & / , ; :");
 const BREAK = setOf("ma pero invece mentre");
 // parole generiche che si possono aggiungere al nome ("pasta tortiglioni" = Tortiglioni)
@@ -29,7 +30,10 @@ const HEAD = setOf("pasta formaggio carne pesce verdura verdure frutta salumi af
 const SOFT = setOf("fresco fresca freschi fresche bio biologico biologica biologici biologiche grande grandi piccolo piccola piccoli " +
   "piccole buono buona buoni buone classico classica classici classiche normale normali solito solita soliti solite medio media " +
   "mini maxi famiglia offerta marca gusto vari varie misto mista intero intera light leggero leggera " +
-  "frigo frigorifero freezer congelatore dispensa credenza casa bagno cucina ripostiglio lavanderia mobiletto");
+  "maturo matura maturi mature rosso rossa rossi rosse verde verdi giallo gialla gialli gialle bianco bianca bianchi bianche " +
+  "nero nera neri nere dolce dolci piccante magro magra grasso morbido morbida croccante croccanti secco secca secchi secche " +
+  "surgelato surgelata surgelati surgelate congelato congelata congelati congelate scontato scontata buonissimo " +
+  "frigo frigorifero freezer congelatore surgelatore dispensa credenza casa bagno cucina ripostiglio lavanderia mobiletto");
 
 const NUMW = {
   un: 1, uno: 1, una: 1, "un'": 1, due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, sette: 7, otto: 8, nove: 9, dieci: 10,
@@ -76,7 +80,8 @@ const MARKERS = [
 ];
 // i luoghi non tolgono le parole (servono per "detergente bagno"), aggiungono solo l'indicazione
 const PLACES_RE = [
-  ["frigo", "frigo|frigorifero|freezer|congelatore|surgelatore"],
+  ["frigo", "frigo|frigorifero"],
+  ["freezer", "freezer|congelatore|surgelatore|(da )?congelare|congela(lo|la|li|le)?"],
   ["dispensa", "dispensa|credenza|cantina"],
   ["casa", "(in|per|nel|nella|per il|per la|del|della|sotto il|in) (casa|bagno|ripostiglio|lavanderia|mobiletto|lavello)"],
 ];
@@ -127,6 +132,7 @@ const SYN = new Map();
 ].forEach((g, i) => words(g).forEach((w) => SYN.set(wkey(w), i)));
 
 const HEADK = new Set([...HEAD].map(wkey));
+const CONN = / (al|alla|allo|ai|agli|alle|all'|con|di|d'|del|della|dello|dei|degli|delle|dell'|da|dal|dalla|per|in) /;
 const PLACEK = new Set(words("frigo frigorifero freezer congelatore dispensa credenza casa bagno cucina ripostiglio lavanderia mobiletto").map(wkey));
 const SOFTK = new Set([...SOFT].map(wkey));
 
@@ -277,6 +283,8 @@ function scoreSpan(Q, E, sim) {
     sumQ += usedQ[i] >= 0 ? usedQ[i] : HEADK.has(Q[i].k) ? 0.75 : SOFTK.has(Q[i].k) ? 0.6 : 0;
   }
   let s = 0.7 * (sumQ / Q.length) + 0.3 * (sumT / T.length);
+  // una parola vera rimasta fuori ("sorbetto al limone" non è "Limoni")
+  for (let i = 0; i < Q.length; i++) if (usedQ[i] < 0 && !HEADK.has(Q[i].k) && !SOFTK.has(Q[i].k)) s -= 0.12;
   if (E.item) s += 0.15; else if (E.pop) s += 0.04;
   if (E.alias) s -= 0.02;
   return { s, fuzzy: minSim < 0.96 || !!E.alias };
@@ -322,7 +330,9 @@ function segment(W, ctx) {
     for (let j = i + 1; j <= Math.min(m, i + 5); j++) {
       const r = bestMatch(W.slice(i, j), ctx);
       if (!r || r.s < ACCEPT) continue;
-      const cand = { v: cur.v + r.s * (j - i) - LAMBDA, parts: [...cur.parts, { i, j, ...r }], unk: cur.unk };
+      // "sorbetto al limone", "gelato al pistacchio": quello che segue al/di/con… è una descrizione, non un altro prodotto
+      const pen = i > 0 && W[i].conn ? 0.8 : 0;
+      const cand = { v: cur.v + r.s * (j - i) - LAMBDA - pen, parts: [...cur.parts, { i, j, ...r }], unk: cur.unk };
       if (better(cand, best[j])) best[j] = cand;
     }
   }
@@ -384,7 +394,7 @@ export function parseMessage(text, items = [], mode = "add", tab = "") {
   const groups = [], markers = [];
   let clause = 0, chunk = 0, cur = null, prevW = "";
   const flush = () => { if (cur && cur.words.length) groups.push(cur); cur = null; };
-  const start = (i) => (cur = { clause, chunk, a: i, b: i, words: [], n: null, unit: "", kind: "", f: 1 });
+  const start = (i) => (cur = { clause, chunk, a: i, b: i, words: [], n: null, unit: "", kind: "", f: 1, pre: "" });
   toks.forEach((t, i) => {
     if (t.type === "X") return;
     if (t.type === "M") { flush(); markers.push({ ...t, i, clause, chunk }); prevW = ""; return; }
@@ -422,9 +432,15 @@ export function parseMessage(text, items = [], mode = "add", tab = "") {
       cur.b = i; prevW = w; return;
     }
     const bare = w.replace(/'$/, "");
-    if (FILLER.has(bare) || FILLER.has(w) || !/[a-z0-9]/.test(bare)) { prevW = bare; return; }
+    if (FILLER.has(bare) || FILLER.has(w) || !/[a-z0-9]/.test(bare)) {
+      // preposizioni tra due parole dello stesso prodotto: le tengo per il nome ("Sorbetto al limone")
+      if (cur && cur.words.length) cur.pre = STOP.has(bare) ? (cur.pre ? cur.pre + " " : "") + t.surf : "";
+      prevW = bare; return;
+    }
     if (!cur) start(i);
-    cur.words.push({ ...tok(bare), surf: t.surf.replace(/'$/, ""), i });
+    const pre = cur.words.length ? cur.pre : "";
+    cur.words.push({ ...tok(bare), surf: t.surf.replace(/'$/, ""), i, pre, conn: CONN.test(" " + deacc(pre) + " ") });
+    cur.pre = "";
     cur.b = i; prevW = bare;
   });
   flush();
@@ -499,12 +515,15 @@ export function parseMessage(text, items = [], mode = "add", tab = "") {
       });
     } else {
       // prodotto che non conosco: lo creo come l'avete scritto, e indovino dove va
-      const surf = W.map((w) => w.surf).join(" ");
-      const hint = bestMatch(content, baseCtx);
+      const named = W.filter((w) => !PLACEK.has(w.k));
+      const surf = named.map((w, k) => (k && w.pre ? w.pre.replace(/' /g, "'") + (/'$/.test(w.pre) ? "" : " ") : "") + w.surf).join(" ").replace(/' /g, "'");
+      // il posto lo decide la prima parola ("sorbetto al limone" va dove va il sorbetto)
+      const head = bestMatch([content[0]], baseCtx);
+      const hint = head && head.s >= ACCEPT ? head : bestMatch(content, baseCtx);
       const d = deacc(surf);
-      const guess = hint && hint.s >= 0.45 ? hint.E.place
+      const guess = /surgelat|congelat|gelato/.test(d) ? "freezer" : hint && hint.s >= 0.45 ? hint.E.place
         : RE_CASA.test(d + " ") ? "casa" : RE_FRIGO.test(d) ? "frigo"
-        : ["frigo", "dispensa", "casa"].includes(tab) ? tab : "dispensa";
+        : ["frigo", "freezer", "dispensa", "casa"].includes(tab) ? tab : "dispensa";
       rows.push({
         ...base, surf, name: surf.charAt(0).toUpperCase() + surf.slice(1), item: null, prodPlace: guess,
         fuzzy: false, custom: true,

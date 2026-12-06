@@ -1,5 +1,5 @@
 // Elenco di prodotti per i suggerimenti automatici.
-// Ogni categoria finisce in "frigo", "dispensa" (cibo a temperatura ambiente) o "casa" (tutto il resto).
+// Ogni categoria finisce in "frigo", "freezer", "dispensa" (cibo a temperatura ambiente) o "casa" (tutto il resto).
 // Per aggiungerne altri scrivili nella categoria giusta, separati da virgola.
 
 const CIBO = {
@@ -112,7 +112,10 @@ Fasolari, Ostriche, Capesante, Granchio, Surimi, Bastoncini di pesce, Filetti di
 Surgelati, Pizza surgelata, Piselli surgelati, Spinaci surgelati, Fagiolini surgelati, Minestrone surgelato,
 Verdure surgelate, Patatine fritte surgelate, Patate al forno surgelate, Crocchette di patate, Sofficini,
 Bastoncini di pesce surgelati, Gamberi surgelati, Misto mare surgelato, Lasagne surgelate, Gnocchi surgelati,
-Frutti di bosco surgelati, Gelato surgelato, Torte surgelate, Croissant surgelati, Ghiaccio`,
+Frutti di bosco surgelati, Gelato surgelato, Torte surgelate, Croissant surgelati, Ghiaccio, Pesce surgelato,
+Carne surgelata, Hamburger surgelati, Cotolette surgelate, Polpette surgelate, Filetti di merluzzo surgelati,
+Calamari surgelati, Broccoli surgelati, Carciofi surgelati, Pane surgelato, Focaccia surgelata, Piatti pronti surgelati,
+Sorbetto, Semifreddo`,
 
   dispensa: `
 Passata di pomodoro, Polpa di pomodoro, Pomodori pelati, Pomodorini in scatola, Concentrato di pomodoro, Sugo pronto,
@@ -215,10 +218,13 @@ const parse = (txt, place, cat) =>
   txt.split(",").map((s) => s.trim()).filter(Boolean).map((name) => ({ name, place, cat }));
 
 // Dove va ogni categoria di cibo (le altre vanno in dispensa)
-const FRIGO_CATS = new Set(["verdura", "erbe", "frutta", "latticini", "formaggi", "salumi", "carne", "pesce", "surgelati"]);
+const FRIGO_CATS = new Set(["verdura", "erbe", "frutta", "latticini", "formaggi", "salumi", "carne", "pesce"]);
+// surgelati, gelati e ghiaccio vanno nel freezer
+const TO_FREEZER = /^(gelat[oi]\b|ghiaccio\b|ghiaccioli|coni gelato)/i;
 // eccezioni: la pasta fresca e gli impasti pronti vanno in frigo (frutta e verdura stanno tutte in frigo)
-const TO_FRIGO = /^(pasta fresca|gnocchi\b|tortellin|tortellon|ravioli|cappellett|agnolotti|pasta sfoglia|pasta brisé|pasta frolla|pasta per pizza|base per pizza|pasta fillo|gelat[oi]\b|ghiaccioli|coni gelato|budino|panna cotta|tiramisù|hummus|tofu|tempeh|seitan|burger vegetale|guacamole|salsa yogurt|spremuta|centrifugato|smoothie)/i;
+const TO_FRIGO = /^(pasta fresca|gnocchi\b|tortellin|tortellon|ravioli|cappellett|agnolotti|pasta sfoglia|pasta brisé|pasta frolla|pasta per pizza|base per pizza|pasta fillo|budino|panna cotta|tiramisù|hummus|tofu|tempeh|seitan|burger vegetale|guacamole|salsa yogurt|spremuta|centrifugato|smoothie)/i;
 const foodPlace = (name, cat) => {
+  if (cat === "surgelati" || TO_FREEZER.test(name)) return "freezer";
   if (FRIGO_CATS.has(cat)) return "frigo";
   return TO_FRIGO.test(name) ? "frigo" : "dispensa";
 };
@@ -240,6 +246,10 @@ const CAT_EMOJI = {
 // parole chiave → icona più precisa (l'ordine conta: le più specifiche prima)
 const KW = [
   [/^pannocchi/, "🌽"],
+  [/^(piselli|fagiolin|taccole)/, "🫛"], [/^minestron/, "🥣"], [/^verdure (surgelate|grigliate)/, "🥦"],
+  [/^crocchette di patate/, "🥔"], [/^(bastoncini di pesce|filetti di merluzzo)/, "🐟"], [/^misto mare/, "🦐"],
+  [/^torte surgelate/, "🍰"], [/^cotolett/, "🍗"], [/^polpett/, "🧆"], [/^focaccia surgelata/, "🫓"],
+  [/^sorbett/, "🍧"], [/^semifredd/, "🍨"], [/^sofficin/, "🥟"], [/^piatti pronti/, "🍱"],
   [/^(pastiglie lavastoviglie|capsule lavatrice|sale lavastoviglie|gel lavastoviglie|detersivo lavastoviglie)/, "🫧"],
   [/^(detersivo|detergente|sgrassatore|candeggina|anticalcare|ammorbidente|brillantante|igienizzante|smacchiatore|disincrostante)/, "🧴"],
   [/^(carta igienica|rotoloni|carta da cucina|fazzolett|tovaglioli)/, "🧻"],

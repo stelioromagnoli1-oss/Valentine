@@ -8,31 +8,39 @@ import {
   deleteDoc, onSnapshot, serverTimestamp, getDoc, writeBatch, arrayUnion, arrayRemove,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 // "?v=N": quando cambi il codice aumenta N qui e in index.html, così i telefoni scaricano subito la versione nuova
-import { firebaseConfig, ALLOWED_EMAILS, NICKNAMES } from "./config.js?v=9";
-import { PRODUCTS, POPULAR, emojiFor, productInfo } from "./products.js?v=9";
-import { RECIPES, CATEGORIES, TAGS } from "./recipes.js?v=9";
-import { parseMessage } from "./smart.js?v=9";
+import { firebaseConfig, ALLOWED_EMAILS, NICKNAMES } from "./config.js?v=10";
+import { PRODUCTS, POPULAR, emojiFor, productInfo } from "./products.js?v=10";
+import { RECIPES, CATEGORIES, TAGS } from "./recipes.js?v=10";
+import { parseMessage } from "./smart.js?v=10";
 
 // ---------- Sezioni ----------
 const PLACES = {
   frigo:    { name: "Frigo", icon: "🧊", to: "in frigo", add: "Aggiungi al frigo", ph: "Es. Uova", in: "nel frigo",
               empty: "Il frigo è vuoto 🥶" },
+  freezer:  { name: "Freezer", icon: "❄️", to: "in freezer", add: "Aggiungi al freezer", ph: "Es. Piselli surgelati", in: "nel freezer",
+              empty: "Il freezer è vuoto ❄️" },
   dispensa: { name: "Dispensa", icon: "🥫", to: "in dispensa", add: "Aggiungi in dispensa", ph: "Es. Pasta", in: "in dispensa",
               empty: "La dispensa è vuota 🕸️" },
   casa:     { name: "Casa", icon: "🏠", to: "in casa", add: "Aggiungi per la casa", ph: "Es. Detersivo piatti", in: "in casa",
               empty: "Il mobiletto è vuoto 🧹" },
 };
-const INV_TABS = Object.keys(PLACES);
+const INV_TABS = ["frigo", "dispensa", "casa"];   // le sezioni in basso (il Freezer sta dentro Frigo)
 const STATUS_LABEL = { ok: "C'è", low: "Sta finendo", out: "Finito" };
 
 // I ripiani dei mobili 3D: ogni prodotto va sul ripiano della sua categoria
 const ZONES = {
   frigo: [
-    { id: "freezer", label: "❄️ Freezer", cats: ["surgelati"], cls: "freezer", re: /^(gelat[oi]\b|ghiaccio|coni gelato)/i },
     { id: "latte", label: "🧀 Latticini e formaggi", cats: ["latticini", "formaggi"] },
     { id: "carne", label: "🥩 Carne, pesce e salumi", cats: ["carne", "pesce", "salumi"] },
     { id: "altro", label: "🍽️ Altro", cats: [] },
     { id: "cassetto", label: "🥬 Cassetto frutta e verdura", cats: ["verdura", "erbe", "frutta"], cls: "drawer" },
+  ],
+  freezer: [
+    { id: "gelati", label: "🍦 Gelati e dolci", cats: [], cls: "ice", re: /^(gelat[oi]\b|ghiaccioli|coni gelato|sorbett|semifredd|torte? |croissant)/i },
+    { id: "pronti", label: "🍕 Pizze e piatti pronti", cats: [], cls: "ice", re: /(pizz|lasagn|piatti pronti|sofficin|crocchett|gnocchi|tortellin|ravioli|focacc|pane )/i },
+    { id: "carne", label: "🥩 Carne e pesce", cats: ["carne", "pesce", "salumi"], cls: "ice", re: /(carne|pollo|hamburger|cotolett|polpett|pesce|gamber|calamar|merluzz|misto mare|salmon|tonno)/i },
+    { id: "verdure", label: "🥦 Verdure e frutta", cats: ["verdura", "erbe", "frutta"], cls: "ice", re: /(verdur|piselli|spinaci|fagiolin|minestron|patat|broccol|carciof|zucchin|mais|frutti di bosco|edamame)/i },
+    { id: "altro", label: "🧊 Ghiaccio e altro", cats: [], cls: "ice" },
   ],
   dispensa: [
     { id: "pasta", label: "🍝 Pasta, riso e cereali", cats: ["pasta", "riso_cereali"] },
@@ -67,6 +75,7 @@ let unsubs = [];
 let loaded = false;
 let tab = "spesa";
 let doorOpen = false;    // ante del mobile 3D aperte?
+let fridgeSub = "frigo"; // nella sezione Frigo: "frigo" o "freezer"
 let favs = new Set();    // ricette preferite (condivise tra voi due)
 let rFilter = "all", rCat = "", shownRecipe = null, rChecked = null;
 let ingMemo = new Map(); // stato degli ingredienti, si svuota a ogni cambiamento dei prodotti
@@ -83,6 +92,8 @@ const fmt = (n) => (Math.round(num(n) * 100) / 100).toString().replace(".", ",")
 const norm = (s) => String(s || "").trim().toLowerCase();
 const cap = (s) => s.trim().charAt(0).toUpperCase() + s.trim().slice(1);
 const placeOf = (it) => (PLACES[it.place] ? it.place : "frigo");
+const curPlace = () => (tab === "frigo" ? fridgeSub : tab);   // il mobile che si sta guardando
+const inTab = (it, t) => { const p = placeOf(it); return t === "frigo" ? p === "frigo" || p === "freezer" : p === t; };
 const findByName = (name) => items.find((i) => i.nameLower === norm(name));
 const emo = (it) => emojiFor(it.name, placeOf(it));
 const firstName = (u) => (NICKNAMES || {})[(u?.email || "").toLowerCase()]
@@ -286,7 +297,7 @@ onAuthStateChanged(auth, async (u) => {
     const firstLoad = !loaded;
     loaded = true;
     render();
-    if (firstLoad && !snap.metadata.fromCache) migrateDispensa().then(migrateVerdure);
+    if (firstLoad && !snap.metadata.fromCache) migrateDispensa().then(migrateVerdure).then(migrateFreezer);
   }, (err) => {
     console.error(err);
     toast("Accesso negato al database: controlla le regole Firestore");
@@ -337,6 +348,25 @@ async function migrateVerdure() {
   } catch (e) { console.error(e); }
 }
 
+// Una volta sola: surgelati, gelati e ghiaccio passano dal Frigo al nuovo Freezer
+async function migrateFreezer() {
+  try {
+    const ref = doc(db, "meta", "app");
+    const snap = await getDoc(ref);
+    if (snap.exists() && snap.data().freezer) return;
+    const batch = writeBatch(db);
+    let n = 0;
+    items.forEach((it) => {
+      if (placeOf(it) !== "frigo" || productInfo(it.name)?.place !== "freezer") return;
+      batch.update(doc(db, "items", it.id), { place: "freezer" });
+      n++;
+    });
+    batch.set(ref, { freezer: true }, { merge: true });
+    await batch.commit();
+    if (n) toast(`❄️ Ho spostato ${n} prodott${n === 1 ? "o" : "i"} nel nuovo Freezer`);
+  } catch (e) { console.error(e); }
+}
+
 // "Missi ha comprato il latte 🎉" quando l'altra persona cambia qualcosa
 function notifyPartner(snap, old) {
   const me = user?.email;
@@ -375,14 +405,15 @@ function setTab(t) {
   $("tab-inv").classList.toggle("hidden", !inv);
   $("tab-idee").classList.toggle("hidden", t !== "idee");
   $("fab").classList.toggle("hidden", !inv);
+  $("subSeg").classList.toggle("hidden", t !== "frigo");
   $("smart").classList.toggle("hidden", t === "idee");
   smartTabChanged();
   const view = $(inv ? "tab-inv" : "tab-" + t);
   view.classList.remove("view"); void view.offsetWidth; view.classList.add("view");
   if (inv) {
     seenInv = null;
-    $("search").placeholder = `Cerca ${PLACES[t].in}…`;
-    $("cab").dataset.place = t;
+    $("search").placeholder = `Cerca ${PLACES[curPlace()].in}…`;
+    $("cab").dataset.place = curPlace();
     setDoor(false, true);
     setTimeout(() => { if (tab === t) setDoor(true); }, reduced ? 0 : 150);  // le ante si aprono da sole
   }
@@ -391,6 +422,42 @@ function setTab(t) {
   window.scrollTo(0, 0);
 }
 document.querySelectorAll(".nav-btn").forEach((b) => (b.onclick = () => setTab(b.dataset.tab)));
+
+// Frigo ↔ Freezer (dentro la sezione Frigo)
+function setSub(sub) {
+  if (sub === fridgeSub) return;
+  fridgeSub = sub;
+  document.body.dataset.sub = sub;
+  requestAnimationFrame(() => {
+    const c = getComputedStyle(document.body).getPropertyValue("--accent").trim();
+    if (c) document.querySelector('meta[name="theme-color"]').setAttribute("content", c);
+  });
+  $("search").value = "";
+  $("search").placeholder = `Cerca ${PLACES[sub].in}…`;
+  seenInv = null;
+  setDoor(false, true);
+  $("cab").dataset.place = sub;
+  setTimeout(() => { if (tab === "frigo" && fridgeSub === sub) setDoor(true); }, reduced ? 0 : 120);
+  haptic(8);
+  render();
+  smartTabChanged();
+}
+function renderSubSeg() {
+  ["frigo", "freezer"].forEach((p) => {
+    const mine = items.filter((i) => placeOf(i) === p);
+    const out = mine.filter((i) => status(i) === "out" && !i.onList).length;
+    const b = $("subSeg").querySelector(`[data-sub=${p}]`);
+    b.classList.toggle("on", fridgeSub === p);
+    b.querySelector("small").textContent = mine.filter((i) => status(i) !== "out").length;
+    b.querySelector("em").textContent = out || "";
+    b.querySelector("em").classList.toggle("hidden", !out);
+  });
+}
+$("subSeg").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-sub]");
+  if (b) setSub(b.dataset.sub);
+});
+document.body.dataset.sub = fridgeSub;
 
 // ---------- Render ----------
 function setBadge(id, n) {
@@ -411,7 +478,7 @@ function render() {
     low ? `${low} quasi finit${low === 1 ? "o" : "i"}` : null,
   ].filter(Boolean).join(" · ");
   setBadge("bSpesa", listN);
-  INV_TABS.forEach((p) => setBadge("b-" + p, items.filter((i) => placeOf(i) === p && status(i) === "out" && !i.onList).length));
+  INV_TABS.forEach((p) => setBadge("b-" + p, items.filter((i) => inTab(i, p) && status(i) === "out" && !i.onList).length));
   if (tab === "spesa") renderShopping();
   else if (tab === "idee") renderIdee();
   else renderInventory();
@@ -481,7 +548,7 @@ function setDoor(open, instant) {
     cab.classList.remove("fresh"); void cab.offsetWidth; cab.classList.add("fresh");
     clearTimeout(setDoor.t); setDoor.t = setTimeout(() => cab.classList.remove("fresh"), 1400);
   }
-  $("cabHint").textContent = open ? "Tocca un prodotto per cambiarlo · tocca un'anta per chiudere" : "Tocca le ante per aprire 👆";
+  $("cabHint").textContent = open ? "Tocca un prodotto per cambiarlo · tienilo premuto e trascinalo per spostarlo" : "Tocca le ante per aprire 👆";
 }
 
 function renderCabinet(place, mine, q) {
@@ -501,7 +568,7 @@ function renderCabinet(place, mine, q) {
     return `<div class="zone ${z.cls || ""}"><div class="zone-l">${z.label}</div><div class="zone-items">${jars || '<span class="zone-empty">vuoto</span>'}</div></div>`;
   }).join("");
   $("cabInside").innerHTML = present.length ? shelves
-    : `<div class="cab-empty"><span>${place === "frigo" ? "🥶" : "🕸️"}</span>${esc(PLACES[place].empty)}</div>`;
+    : `<div class="cab-empty"><span>${{ frigo: "🥶", freezer: "🧊" }[place] || "🕸️"}</span>${esc(PLACES[place].empty)}</div>`;
   // il post-it sull'anta chiusa: cosa manca
   const names = missing.map((i) => i.name).sort((a, b) => a.localeCompare(b, "it"));
   $("postit").innerHTML = names.length
@@ -538,7 +605,8 @@ function invRow(i, isNew) {
 }
 
 function renderInventory() {
-  const place = tab;
+  const place = curPlace();
+  if (tab === "frigo") renderSubSeg();
   const mine = items.filter((i) => placeOf(i) === place);
   const counts = { ok: 0, low: 0, out: 0 };
   mine.forEach((i) => counts[status(i)]++);
@@ -615,13 +683,107 @@ document.addEventListener("click", (e) => {
   }
   const a = e.target.closest("[data-allin]");
   if (a) {
-    const todo = items.filter((i) => placeOf(i) === tab && status(i) === a.dataset.allin && !i.onList);
+    const todo = items.filter((i) => placeOf(i) === curPlace() && status(i) === a.dataset.allin && !i.onList);
     const undos = todo.map((i) => addToList(i, 1));
     burstFrom(a, ["🛒", "💖", "✨"]);
     haptic(15);
     toast(`🛒 ${todo.length} prodotti in lista`, { fn: () => undos.forEach((u) => u()) });
   }
 });
+
+// ---------- Trascina per spostare ----------
+// tieni premuto un prodotto (nel mobile o nell'elenco) e lascialo su Frigo, Freezer, Dispensa, Casa o In lista
+let drag = null, swallowClick = false;
+$("tab-inv").addEventListener("pointerdown", (e) => {
+  const el = e.target.closest("[data-edit]");
+  if (!el || e.button > 0 || drag) return;
+  const it = byId.get(el.dataset.edit);
+  if (!it) return;
+  drag = { it, el, pid: e.pointerId, mouse: e.pointerType === "mouse", x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, active: false, target: null };
+  if (!drag.mouse) drag.timer = setTimeout(startDrag, 300);   // col dito: pressione lunga (così lo scorrimento resta normale)
+});
+document.addEventListener("pointermove", (e) => {
+  if (!drag || e.pointerId !== drag.pid) return;
+  drag.x = e.clientX; drag.y = e.clientY;
+  if (!drag.active) {
+    const d = Math.hypot(drag.x - drag.x0, drag.y - drag.y0);
+    if (drag.mouse && d > 6) startDrag();      // col mouse basta muoverlo
+    else if (!drag.mouse && d > 10) endDrag();  // il dito si è mosso prima: sta scorrendo la pagina
+    return;
+  }
+  moveGhost();
+});
+document.addEventListener("pointerup", (e) => { if (drag && e.pointerId === drag.pid) (drag.active ? dropDrag() : endDrag()); });
+document.addEventListener("pointercancel", (e) => { if (drag && e.pointerId === drag.pid) endDrag(); });
+// mentre trascini la pagina non deve scorrere
+$("tab-inv").addEventListener("touchmove", (e) => { if (drag?.active) e.preventDefault(); }, { passive: false });
+$("tab-inv").addEventListener("contextmenu", (e) => { if (drag) e.preventDefault(); });
+// dopo aver trascinato, il "tocco" non deve aprire la scheda del prodotto
+document.addEventListener("click", (e) => { if (swallowClick) { e.stopPropagation(); e.preventDefault(); swallowClick = false; } }, true);
+
+function startDrag() {
+  if (!drag || drag.active) return;
+  clearTimeout(drag.timer);
+  drag.active = true;
+  hideToast();   // il messaggio in basso coprirebbe i posti dove lasciarlo
+  const it = drag.it, from = placeOf(it);
+  const g = document.createElement("div");
+  g.className = "drag-ghost";
+  g.innerHTML = `<span class="dg-e">${emo(it)}</span><span class="dg-n">${esc(it.name)}</span>`;
+  document.body.appendChild(g);
+  drag.ghost = g;
+  drag.el.classList.add("dragging");
+  document.body.classList.add("is-dragging");
+  $("dock").querySelectorAll("[data-drop]").forEach((b) => {
+    b.classList.toggle("here", b.dataset.drop === from || (b.dataset.drop === "list" && !!it.onList));
+  });
+  $("dockT").textContent = `Dove sposto ${it.name}?`;
+  $("dock").classList.add("show");
+  haptic(30);
+  moveGhost();
+}
+function moveGhost() {
+  drag.ghost.style.transform = `translate(${drag.x}px,${drag.y}px)`;
+  const t = document.elementFromPoint(drag.x, drag.y)?.closest("[data-drop]") || null;
+  const ok = t && !t.classList.contains("here") && !(t.dataset.drop === placeOf(drag.it));
+  const target = ok ? t : null;
+  if (target !== drag.target) {
+    drag.target?.classList.remove("over");
+    target?.classList.add("over");
+    drag.target = target;
+    if (target) haptic(8);
+  }
+}
+function dropDrag() {
+  const t = drag.target, it = byId.get(drag.it.id) || drag.it;
+  if (t) {
+    const to = t.dataset.drop;
+    burstFrom(t, to === "list" ? ["🛒", "✨"] : [PLACES[to].icon, "✨", "💖"]);
+    haptic(20);
+    if (to === "list") {
+      const undo = addToList(it, 1);
+      toast(`🛒 ${it.name} in lista`, { fn: undo });
+    } else {
+      const from = placeOf(it);
+      bumpId = it.id;
+      save(it.id, { place: to });
+      toast(`${PLACES[to].icon} ${it.name} spostato ${PLACES[to].to}`, { fn: () => save(it.id, { place: from }) });
+    }
+  }
+  swallowClick = true;
+  setTimeout(() => { swallowClick = false; }, 60);   // solo il "click" che arriva subito dopo il rilascio
+  endDrag();
+}
+function endDrag() {
+  if (!drag) return;
+  clearTimeout(drag.timer);
+  drag.ghost?.remove();
+  drag.el.classList.remove("dragging");
+  drag.target?.classList.remove("over");
+  document.body.classList.remove("is-dragging");
+  $("dock").classList.remove("show");
+  drag = null;
+}
 
 // ---------- Controlli comuni: stepper e selettori ----------
 document.addEventListener("click", (e) => {
@@ -767,7 +929,7 @@ function renderSmartPreview() {
   const text = $("smartText").value;
   $("smartSend").disabled = !text.trim();
   if (!text.trim()) { $("smartPrev").classList.add("hidden"); return; }
-  const rows = parseMessage(text, items, smartMode(), tab);
+  const rows = parseMessage(text, items, smartMode(), curPlace());
   $("smartPrev").classList.remove("hidden");
   $("smartPrev").innerHTML = rows.length
     ? `<span class="sp-h">Ho capito:</span>` + rows.map((r) => {
@@ -839,7 +1001,7 @@ if (SpeechRec) {
 function submitSmart() {
   const text = $("smartText").value.trim();
   if (!text || !user) return;
-  let rows = parseMessage(text, items, smartMode(), tab);
+  let rows = parseMessage(text, items, smartMode(), curPlace());
   const plain = text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   // «ho preso tutto»: tutta la lista è comprata
   if (!rows.length && /(comprat|pres)[oaie] tutto|tutto (comprato|preso)/.test(plain)) {
@@ -1112,7 +1274,7 @@ $("buyForm").onsubmit = (e) => {
 
 // --- Aggiungi a frigo/casa ---
 $("fab").onclick = () => {
-  const P = PLACES[tab];
+  const P = PLACES[curPlace()];
   $("addSheetTitle").textContent = `${P.icon} ${P.add}`;
   $("fName").placeholder = P.ph;
   $("fName").value = ""; $("fQty").value = 1; $("fUnit").value = ""; $("fLow").value = 1;
@@ -1120,11 +1282,11 @@ $("fab").onclick = () => {
   openSheet("addSheet");
   setTimeout(() => $("fName").focus(), 120);
 };
-$("fName").addEventListener("input", () => popEmoji($("invEmoji"), previewEmoji($("fName").value, tab, PLACES[tab].icon)));
-attachAutocomplete($("fName"), $("acInv"), () => tab, () => { popEmoji($("invEmoji"), emojiFor($("fName").value, tab)); $("fName").blur(); });
+$("fName").addEventListener("input", () => popEmoji($("invEmoji"), previewEmoji($("fName").value, curPlace(), PLACES[curPlace()].icon)));
+attachAutocomplete($("fName"), $("acInv"), () => curPlace(), () => { popEmoji($("invEmoji"), emojiFor($("fName").value, curPlace())); $("fName").blur(); });
 $("addInvForm").onsubmit = (e) => {
   e.preventDefault();
-  const place = tab;
+  const place = curPlace();
   const name = $("fName").value.trim();
   if (!name) return;
   const qty = num($("fQty").value, 0);

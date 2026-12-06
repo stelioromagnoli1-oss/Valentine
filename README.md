@@ -44,9 +44,9 @@ Apri il link, entra con Google, poi **Condividi → Aggiungi a Home** (iPhone) o
 - **✍️ Scrivimi** (in alto in Spesa, Frigo, Dispensa e Casa): scrivi come a una persona, anche con errori, e premi
   **Invia** (o 🎤 per dettare). Esempi: «ho comprato 2 melanzne, un pacco di tortiglioni e 4 banane», «è finito il latte,
   sta finendo il caffè», «serve lo scottex e le buste della spazzatura», «ho usato 3 uova», «ho preso tutto».
-  Ogni prodotto va da solo nel posto giusto: in **Frigo** quello che va in frigo/freezer e frutta e verdura, in
-  **Dispensa** pasta, pane, scatolame…, in **Casa** pulizia, carta, bagno (se scrivi «in frigo» / «in dispensa» /
-  «in bagno» vale quello). Gli errori di battitura e le marche (scottex, fairy, nutella…) vengono ricondotti al
+  Ogni prodotto va da solo nel posto giusto: in **Frigo** quello che va in frigo e frutta e verdura, nel **Freezer**
+  surgelati, gelati e ghiaccio, in **Dispensa** pasta, pane, scatolame…, in **Casa** pulizia, carta, bagno (se scrivi
+  «in frigo» / «in freezer» / «congela il pane» / «in dispensa» / «in bagno» vale quello). Gli errori di battitura e le marche (scottex, fairy, nutella…) vengono ricondotti al
   prodotto giusto. Mentre scrivi vedi cosa ha capito; dopo l'invio c'è il riepilogo con **Annulla** e ✏️ per
   correggere. Se scrivi solo i nomi: in Spesa vanno in lista, nelle altre sezioni sono "comprati".
   Il riconoscimento è in `spesa/smart.js` (lì si possono aggiungere altre marche o modi di dire).
@@ -56,6 +56,12 @@ Apri il link, entra con Google, poi **Condividi → Aggiungi a Home** (iPhone) o
   solo quello che c'è, diviso per ripiani (🟡 alone giallo = sta finendo). Sull'anta chiusa il post-it dice cosa manca.
   Sotto ci sono tre elenchi: 🔴 **Mancano**, 🟡 **Stanno finendo**, 🟢 **Ci sono**, con `+` / `−` e 🛒 per metterli
   in lista ("Tutti in lista" li aggiunge tutti insieme). Tocca un prodotto per modificarlo, il **+ rosa** per aggiungerne uno.
+- **❄️ Freezer**: in Frigo, sopra il mobile, c'è l'interruttore **🧊 Frigo / ❄️ Freezer**. Il freezer ha il suo mobile
+  ghiacciato a cassetti (gelati, piatti pronti, carne e pesce, verdure, altro). La prima volta surgelati, gelati e
+  ghiaccio vengono spostati lì da soli.
+- **Trascina per spostare**: tieni premuto un prodotto (nel mobile o negli elenchi) e trascinalo. In basso compare una
+  barra con 🧊 Frigo, ❄️ Freezer, 🥫 Dispensa, 🏠 Casa e 🛒 In lista: lascialo lì e si sposta (con **Annulla**).
+  Puoi anche lasciarlo sui pulsanti Frigo / Freezer in alto. Col mouse basta trascinare.
 - **💡 Suggerimenti**: più di 400 ricette divise per categoria (colazione, primi, secondi, contorni, snack, dolci…),
   con dosi per 2 persone (si possono cambiare). Prima compaiono quelle per cui avete già gli ingredienti.
   Filtri: "Puoi farle ora", "Manca poco", "🌀 Friggitrice ad aria", "📱 Virali sui social", "Veloci", "Preferite"
