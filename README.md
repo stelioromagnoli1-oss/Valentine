@@ -25,7 +25,8 @@ e non vede né modifica nulla. Firebase è gratuito per questo uso.
 ### 2. Collega l'app
 1. Impostazioni progetto (⚙️) → **Le tue app** → icona **`</>`** (Web) → dai un nome → Registra.
 2. Copia l'oggetto `firebaseConfig` che ti mostra e incollalo in `spesa/config.js`.
-3. Nello stesso file metti le vostre due email in `ALLOWED_EMAILS`.
+3. Nello stesso file metti le vostre due email in `ALLOWED_EMAILS` (e, se volete, un soprannome in `NICKNAMES`:
+   è il nome con cui il sito vi saluta e con cui l'altra persona vi vede negli avvisi).
 
 ### 3. Pubblica il sito con GitHub Pages
 1. Fai commit/push delle modifiche su `main`.
@@ -40,8 +41,16 @@ Apri il link, entra con Google, poi **Condividi → Aggiungi a Home** (iPhone) o
 **⋮ → Aggiungi a schermata Home** (Android): sembrerà un'app vera.
 
 ## Uso
-- **🛒 Spesa**: scrivi cosa serve (dalla prima lettera escono i suggerimenti con l'icona), scegli quantità e
-  🧊 Frigo / 🥫 Dispensa / 🏠 Casa, poi **+**. Nella lista: **scorri a destra = comprato**, **scorri a sinistra = togli**,
+- **✍️ Scrivimi** (in alto in Spesa, Frigo, Dispensa e Casa): scrivi come a una persona, anche con errori, e premi
+  **Invia** (o 🎤 per dettare). Esempi: «ho comprato 2 melanzne, un pacco di tortiglioni e 4 banane», «è finito il latte,
+  sta finendo il caffè», «serve lo scottex e le buste della spazzatura», «ho usato 3 uova», «ho preso tutto».
+  Ogni prodotto va da solo nel posto giusto: in **Frigo** quello che va in frigo/freezer e frutta e verdura, in
+  **Dispensa** pasta, pane, scatolame…, in **Casa** pulizia, carta, bagno (se scrivi «in frigo» / «in dispensa» /
+  «in bagno» vale quello). Gli errori di battitura e le marche (scottex, fairy, nutella…) vengono ricondotti al
+  prodotto giusto. Mentre scrivi vedi cosa ha capito; dopo l'invio c'è il riepilogo con **Annulla** e ✏️ per
+  correggere. Se scrivi solo i nomi: in Spesa vanno in lista, nelle altre sezioni sono "comprati".
+  Il riconoscimento è in `spesa/smart.js` (lì si possono aggiungere altre marche o modi di dire).
+- **🛒 Spesa**: la lista di cosa comprare. **Scorri a destra = comprato**, **scorri a sinistra = togli**,
   oppure tocca il cerchio per scegliere quante ne hai prese. Quando la lista si svuota parte la festa 🎉.
 - **🧊 Frigo / 🥫 Dispensa / 🏠 Casa**: in alto c'è il mobile in 3D. Le ante si aprono da sole e dentro vedi
   solo quello che c'è, diviso per ripiani (🟡 alone giallo = sta finendo). Sull'anta chiusa il post-it dice cosa manca.
@@ -55,7 +64,7 @@ Apri il link, entra con Google, poi **Condividi → Aggiungi a Home** (iPhone) o
   li aggiunge alla spesa con le quantità (se un ingrediente è già in lista le quantità si sommano).
 - Ogni sezione ha il suo colore: rosa Spesa, azzurro Frigo, caramello Dispensa, verde acqua Casa, lilla Suggerimenti.
 - Quasi ogni azione ha **Annulla** nel messaggio in basso. Quando l'altra persona cambia qualcosa compare
-  un avviso ("💕 Michelle ha comprato il latte").
+  un avviso ("💕 Missi ha comprato il latte").
 - L'elenco dei prodotti suggeriti è in `spesa/products.js`, le ricette in `spesa/recipes.js`
   (il formato è spiegato in cima al file: per aggiungerne una basta scriverla lì; `af` = friggitrice ad aria,
   `tt` = virale sui social).

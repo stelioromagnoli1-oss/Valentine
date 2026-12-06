@@ -21,3 +21,8 @@ export const ALLOWED_EMAILS = [
   "stelioromagnoli1@gmail.com",
   "michelleangrisanii@gmail.com",
 ];
+
+// 3) Soprannomi: come vi saluta il sito (e come vi vede l'altra persona nelle notifiche).
+export const NICKNAMES = {
+  "michelleangrisanii@gmail.com": "Missi",
+};

@@ -8,9 +8,10 @@ import {
   deleteDoc, onSnapshot, serverTimestamp, getDoc, writeBatch, arrayUnion, arrayRemove,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 // "?v=N": quando cambi il codice aumenta N qui e in index.html, così i telefoni scaricano subito la versione nuova
-import { firebaseConfig, ALLOWED_EMAILS } from "./config.js?v=8";
-import { PRODUCTS, POPULAR, emojiFor, productInfo } from "./products.js?v=8";
-import { RECIPES, CATEGORIES, TAGS } from "./recipes.js?v=8";
+import { firebaseConfig, ALLOWED_EMAILS, NICKNAMES } from "./config.js?v=9";
+import { PRODUCTS, POPULAR, emojiFor, productInfo } from "./products.js?v=9";
+import { RECIPES, CATEGORIES, TAGS } from "./recipes.js?v=9";
+import { parseMessage } from "./smart.js?v=9";
 
 // ---------- Sezioni ----------
 const PLACES = {
@@ -84,7 +85,8 @@ const cap = (s) => s.trim().charAt(0).toUpperCase() + s.trim().slice(1);
 const placeOf = (it) => (PLACES[it.place] ? it.place : "frigo");
 const findByName = (name) => items.find((i) => i.nameLower === norm(name));
 const emo = (it) => emojiFor(it.name, placeOf(it));
-const firstName = (u) => (u?.displayName || "").split(" ")[0] || (u?.email || "").split("@")[0];
+const firstName = (u) => (NICKNAMES || {})[(u?.email || "").toLowerCase()]
+  || (u?.displayName || "").split(" ")[0] || (u?.email || "").split("@")[0];
 const haptic = (ms = 10) => { try { navigator.vibrate?.(ms); } catch { /* niente */ } };
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const avatarColor = (name) => { let h = 0; for (const c of String(name)) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h} 65% 55%)`; };
@@ -284,7 +286,7 @@ onAuthStateChanged(auth, async (u) => {
     const firstLoad = !loaded;
     loaded = true;
     render();
-    if (firstLoad && !snap.metadata.fromCache) migrateDispensa();
+    if (firstLoad && !snap.metadata.fromCache) migrateDispensa().then(migrateVerdure);
   }, (err) => {
     console.error(err);
     toast("Accesso negato al database: controlla le regole Firestore");
@@ -315,7 +317,27 @@ async function migrateDispensa() {
   } catch (e) { console.error(e); }
 }
 
-// "Michelle ha comprato il latte 🎉" quando l'altra persona cambia qualcosa
+// Una volta sola: patate, cipolle, aglio e banane tornano in frigo con la frutta e la verdura
+async function migrateVerdure() {
+  try {
+    const ref = doc(db, "meta", "app");
+    const snap = await getDoc(ref);
+    if (snap.exists() && snap.data().verdure) return;
+    const batch = writeBatch(db);
+    let n = 0;
+    items.forEach((it) => {
+      if (it.place !== "dispensa" || productInfo(it.name)?.place !== "frigo") return;
+      if (!/^(patat|cipolle|aglio|scalogn|banan)/i.test(it.name)) return;
+      batch.update(doc(db, "items", it.id), { place: "frigo" });
+      n++;
+    });
+    batch.set(ref, { verdure: true }, { merge: true });
+    await batch.commit();
+    if (n) toast(`🥬 Frutta e verdura: ${n} prodott${n === 1 ? "o spostato" : "i spostati"} in frigo`);
+  } catch (e) { console.error(e); }
+}
+
+// "Missi ha comprato il latte 🎉" quando l'altra persona cambia qualcosa
 function notifyPartner(snap, old) {
   const me = user?.email;
   const msgs = [];
@@ -353,6 +375,8 @@ function setTab(t) {
   $("tab-inv").classList.toggle("hidden", !inv);
   $("tab-idee").classList.toggle("hidden", t !== "idee");
   $("fab").classList.toggle("hidden", !inv);
+  $("smart").classList.toggle("hidden", t === "idee");
+  smartTabChanged();
   const view = $(inv ? "tab-inv" : "tab-" + t);
   view.classList.remove("view"); void view.offsetWidth; view.classList.add("view");
   if (inv) {
@@ -414,7 +438,7 @@ function renderShopping() {
     const who = i.listBy ? `<span class="who" style="background:${avatarColor(i.listBy)}" title="Aggiunto da ${esc(i.listBy)}">${esc(i.listBy.charAt(0).toUpperCase())}</span>` : "";
     const forR = (i.listFor || []).filter(Boolean);
     const recipe = i.listAmt || forR.length
-      ? `<div class="meta rec">🍳 ${[i.listAmt, forR.length ? "per " + forR.join(", ") : ""].filter(Boolean).map(esc).join(" · ")}</div>` : "";
+      ? `<div class="meta rec">${forR.length ? "🍳" : "⚖️"} ${[i.listAmt, forR.length ? "per " + forR.join(", ") : ""].filter(Boolean).map(esc).join(" · ")}</div>` : "";
     return `
     <div class="swipe ${isNew ? "enter" : ""}" data-id="${i.id}">
       <div class="swipe-bg"><span>✓ Comprato</span><span>Togli ✕</span></div>
@@ -612,7 +636,7 @@ function segSet(id, val) {
   $(id).querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.place === val));
 }
 const segGet = (id) => $(id).querySelector("button.on")?.dataset.place || "frigo";
-["placeSeg", "buyPlace", "editPlace"].forEach((id) => {
+["buyPlace", "editPlace"].forEach((id) => {
   $(id).addEventListener("click", (e) => {
     const b = e.target.closest("[data-place]");
     if (!b) return;
@@ -696,42 +720,277 @@ function previewEmoji(name, place, empty) {
   return s ? emojiFor(s.name, s.place) : e;
 }
 
-// ---------- Aggiungi alla spesa ----------
-function onListNameChange() {
-  const name = $("listName").value;
-  popEmoji($("addEmoji"), previewEmoji(name, segGet("placeSeg"), "🛒"));
-  const ex = findByName(name);
-  const p = ex ? placeOf(ex) : PRODUCTS.find((x) => norm(x.name) === norm(name))?.place;
-  if (p) segSet("placeSeg", p);
-}
-$("listName").addEventListener("input", onListNameChange);
-const hideListAc = attachAutocomplete($("listName"), $("acList"), () => null, () => { onListNameChange(); });
+// ---------- Scrivimi: aggiungi a parole ----------
+// «ho comprato 2 melanzane e 4 banane», «è finito il latte», «serve lo scottex»: ogni prodotto va al posto suo
+const smartMode = () => (tab === "spesa" ? "list" : "add");
+const SMART_EX = [
+  "ho comprato 2 melanzane, un pacco di tortiglioni e 4 banane",
+  "è finito il latte, sta finendo il caffè",
+  "serve la carta igienica e lo scottex",
+];
+const MEASURE = new Set(["g", "kg", "l", "ml"]);
+let smartTimer = null, smartRec = null;
 
-$("addListForm").onsubmit = (e) => {
-  e.preventDefault();
-  const name = $("listName").value.trim();
-  if (!name) return;
-  const qty = num($("listQty").value, 1) || 1;
-  const place = segGet("placeSeg");
-  const existing = findByName(name);
-  let undo;
-  if (existing) {
-    undo = addToList(existing, qty, { place });
-  } else {
-    const id = create({
-      name: cap(name), nameLower: norm(name), qty: 0, unit: "", low: 1, place,
-      onList: true, listQty: qty, listBy: firstName(user),
-    });
-    undo = () => remove(id);
+function smartTabChanged() {
+  $("smartText").placeholder = smartMode() === "list" ? "Es. serve latte e scottex" : "Es. ho preso 2 melanzane";
+  $("smartRes").classList.add("hidden");
+  renderSmartHelp();
+  renderSmartPreview();
+}
+
+function smartActs(r, inv = r.inv, list = r.list) {
+  const amt = r.unit ? `${fmt(r.n)} ${r.unit}` : fmt(r.n);
+  const a = [];
+  if (inv === "add") a.push(["ok", `✓ +${amt}`]);
+  else if (inv === "set") a.push(["ok", `✓ ${amt}`]);
+  else if (inv === "low") a.push(["low", "sta finendo"]);
+  else if (inv === "out") a.push(["out", "finito"]);
+  else if (inv === "use") a.push(["low", `−${amt}`]);
+  else if (inv === "del") a.push(["out", "🗑️ elimina"]);
+  if (list === "on") a.push(["list", r.hasN ? `🛒 ×${amt}` : "🛒 in lista"]);
+  else if (list === "off") a.push(["muted", "via dalla lista"]);
+  return a;
+}
+const smartWhere = (r) => r.place || (r.item ? placeOf(r.item) : r.prodPlace) || "dispensa";
+const badge = ([c, t]) => `<i class="${c}">${esc(t)}</i>`;
+
+function renderSmartHelp() {
+  const show = document.activeElement === $("smartText") && !$("smartText").value.trim();
+  $("smartHelp").classList.toggle("hidden", !show);
+  if (!show) return;
+  $("smartHelp").innerHTML = `<div class="sh-t">Scrivimi come a una persona, anche con errori: metto tutto al posto giusto ✨</div>
+    ${SMART_EX.map((x) => `<button type="button" class="sh-ex" data-ex="${esc(x)}">«${esc(x)}»</button>`).join("")}
+    <div class="sh-t small">Solo i nomi? ${smartMode() === "list" ? "Li metto nella lista della spesa 🛒" : "Li segno come comprati ✓"}</div>`;
+}
+
+function renderSmartPreview() {
+  const text = $("smartText").value;
+  $("smartSend").disabled = !text.trim();
+  if (!text.trim()) { $("smartPrev").classList.add("hidden"); return; }
+  const rows = parseMessage(text, items, smartMode(), tab);
+  $("smartPrev").classList.remove("hidden");
+  $("smartPrev").innerHTML = rows.length
+    ? `<span class="sp-h">Ho capito:</span>` + rows.map((r) => {
+      const w = smartWhere(r);
+      return `<span class="sp-chip"><span>${emojiFor(r.name, w)}</span><b>${esc(r.name)}</b>${smartActs(r).map(badge).join("")}<span class="sp-pl">${PLACES[w]?.icon || ""}</span></span>`;
+    }).join("")
+    : `<span class="sp-h">Scrivi i prodotti, anche con errori: li sistemo io ✨</span>`;
+}
+
+function autoGrow() {
+  const t = $("smartText");
+  t.style.height = "";
+  if (!t.value) return;
+  t.style.height = "auto";
+  t.style.height = Math.min(t.scrollHeight, 132) + "px";
+}
+
+$("smartText").addEventListener("input", () => {
+  autoGrow();
+  renderSmartHelp();
+  clearTimeout(smartTimer);
+  smartTimer = setTimeout(renderSmartPreview, 120);
+});
+$("smartText").addEventListener("focus", () => { renderSmartHelp(); $("smartRes").classList.add("hidden"); });
+$("smartText").addEventListener("blur", () => setTimeout(renderSmartHelp, 150));
+$("smartText").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); submitSmart(); }
+});
+$("smartForm").onsubmit = (e) => { e.preventDefault(); submitSmart(); };
+$("smartHelp").addEventListener("pointerdown", (e) => { if (e.target.closest("[data-ex]")) e.preventDefault(); });
+$("smartHelp").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-ex]");
+  if (!b) return;
+  $("smartText").value = b.dataset.ex;
+  autoGrow();
+  renderSmartHelp();
+  renderSmartPreview();
+  haptic(5);
+});
+
+// detta a voce (dove il telefono lo permette)
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SpeechRec) {
+  $("smartMic").classList.remove("hidden");
+  $("smartMic").onclick = () => {
+    if (smartRec) { smartRec.stop(); return; }
+    const t = $("smartText");
+    const base = t.value.trim() ? t.value.trim() + ", " : "";
+    try {
+      smartRec = new SpeechRec();
+      smartRec.lang = "it-IT";
+      smartRec.interimResults = true;
+      smartRec.onresult = (e) => {
+        t.value = base + Array.from(e.results).map((r) => r[0].transcript).join(" ");
+        autoGrow();
+        renderSmartPreview();
+      };
+      smartRec.onerror = (e) => {
+        if (e.error === "not-allowed" || e.error === "service-not-allowed") toast("🎤 Permetti l'uso del microfono per dettare");
+      };
+      smartRec.onend = () => { smartRec = null; $("smartMic").classList.remove("rec"); };
+      smartRec.start();
+      $("smartMic").classList.add("rec");
+      haptic(10);
+    } catch (err) { console.error(err); smartRec = null; }
+  };
+}
+
+function submitSmart() {
+  const text = $("smartText").value.trim();
+  if (!text || !user) return;
+  let rows = parseMessage(text, items, smartMode(), tab);
+  const plain = text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  // «ho preso tutto»: tutta la lista è comprata
+  if (!rows.length && /(comprat|pres)[oaie] tutto|tutto (comprato|preso)/.test(plain)) {
+    rows = items.filter((i) => i.onList).map((it) => ({
+      name: it.name, surf: it.name, item: it, prodPlace: placeOf(it), place: null, inv: "add", list: null,
+      n: num(it.listQty, 1) || 1, hasN: true, unit: "", kind: "", fuzzy: false,
+    }));
   }
-  burstFrom($("addBtn"), ["🛒", "💖", "✨"]);
-  haptic(15);
-  toast(`🛒 ${cap(name)} in lista`, { fn: undo });
-  $("listName").value = ""; $("listQty").value = 1;
-  popEmoji($("addEmoji"), "🛒");
-  hideListAc();
-  $("listName").focus();
-};
+  if (!rows.length) { toast("🤔 Non ho trovato prodotti: prova a scrivere i nomi"); return; }
+  applySmart(rows);
+  $("smartText").value = "";
+  autoGrow();
+  renderSmartPreview();
+  $("smartText").blur();
+}
+
+function applySmart(rows) {
+  const by = firstName(user);
+  const wasOnList = items.filter((i) => i.onList).length;
+  const work = new Map(), fresh = new Map(), dels = new Map(), out = [];
+  rows.forEach((r) => {
+    const where = smartWhere(r);
+    let it = r.item ? byId.get(r.item.id) || r.item : findByName(r.name);
+    if (it && dels.has(it.id)) it = null;
+    const key = norm(r.name);
+    let w = it ? work.get(it.id) : fresh.get(key);
+    const makes = ["add", "set", "low", "out"].includes(r.inv) || r.list === "on";
+    if (!w) {
+      if (it) { w = { it, cur: { ...it }, data: {}, prev: {} }; work.set(it.id, w); }
+      else if (makes) {
+        w = { isNew: true, ref: doc(itemsCol), cur: { name: r.name, nameLower: key, qty: 0, unit: "", low: 1, place: where, onList: false, listQty: 0 } };
+        fresh.set(key, w);
+      } else { out.push({ r, where, skip: r.list === "off" ? "non era in lista" : "non c'era" }); return; }
+    }
+    const set = (k, v) => {
+      if (!w.isNew) { if (!(k in w.prev)) w.prev[k] = w.it[k] ?? null; w.data[k] = v; }
+      w.cur[k] = v;
+    };
+    const c = w.cur, q = num(c.qty), lowT = num(c.low, 1), iu = String(c.unit || "").trim().toLowerCase();
+    let inv = r.inv, list = r.list;
+    // «togli il latte» nella Spesa o se è in lista = toglilo dalla lista
+    if (inv === "del" && (list === "off" || c.onList || tab === "spesa")) { inv = null; list = "off"; }
+    if (inv === "del") {
+      if (w.isNew) return;
+      work.delete(w.it.id);
+      dels.set(w.it.id, w.it);
+      out.push({ r, where: placeOf(w.it), name: w.it.name, del: true });
+      return;
+    }
+    if (r.place && !w.isNew && placeOf(c) !== r.place) set("place", r.place);
+    if (inv === "add") {
+      if (r.kind === "m") {
+        if (iu === r.unit) set("qty", q + r.n);
+        else if (!iu && q <= 0) { set("qty", r.n); set("unit", r.unit); }
+        else if (iu === "kg" && r.unit === "g") set("qty", q + r.n / 1000);
+        else if (iu === "g" && r.unit === "kg") set("qty", q + r.n * 1000);
+        else if (iu === "l" && r.unit === "ml") set("qty", q + r.n / 1000);
+        else if (iu === "ml" && r.unit === "l") set("qty", q + r.n * 1000);
+        else set("qty", q + 1);
+      } else if (MEASURE.has(iu)) set("qty", q <= lowT ? Math.max(lowT * 2, lowT + 1) : q);  // «ho comprato la farina»: non so quanta, la segno come presente
+      else set("qty", q + r.n);
+      if (c.onList && list !== "on") { set("onList", false); set("listQty", 0); set("listAmt", ""); set("listFor", []); }
+    } else if (inv === "set") {
+      if (r.hasN) { set("qty", r.n); if (r.kind === "m" && !iu) set("unit", r.unit); }
+      else if (q <= lowT) set("qty", lowT + 1);
+    } else if (inv === "low") {
+      if (lowT > 0) set("qty", lowT); else { set("qty", 1); set("low", 1); }
+    } else if (inv === "out") set("qty", 0);
+    else if (inv === "use") set("qty", Math.max(0, q - (r.kind === "m" && iu !== r.unit ? 1 : r.n)));
+    if (list === "on") {
+      const was = !!c.onList;
+      set("onList", true);
+      set("listQty", r.kind === "m" ? Math.max(1, was ? num(c.listQty) : 1) : (was ? num(c.listQty) : 0) + r.n);
+      set("listBy", by);
+      if (r.kind === "m") set("listAmt", mergeAmt(was ? c.listAmt : "", amtText(r.n, r.unit)));
+    } else if (list === "off") {
+      if (!c.onList && !inv) { out.push({ r, where, name: c.name, skip: "non era in lista" }); return; }
+      set("onList", false); set("listQty", 0); set("listAmt", ""); set("listFor", []);
+    }
+    out.push({ r, w, inv, list });
+  });
+
+  const batch = writeBatch(db);
+  let n = 0;
+  work.forEach((w, id) => { if (Object.keys(w.data).length) { batch.update(doc(db, "items", id), stamp(w.data)); n++; } });
+  fresh.forEach((w) => { batch.set(w.ref, stamp(w.cur)); n++; });
+  dels.forEach((it, id) => { batch.delete(doc(db, "items", id)); n++; });
+  const undo = () => {
+    const b = writeBatch(db);
+    work.forEach((w, id) => { if (Object.keys(w.prev).length) b.update(doc(db, "items", id), stamp(w.prev)); });
+    fresh.forEach((w) => b.delete(w.ref));
+    dels.forEach((it, id) => { const d = { ...it }; delete d.id; b.set(doc(db, "items", id), d); });
+    b.commit().catch((e) => { console.error(e); toast("Errore: " + e.message); });
+    $("smartRes").classList.add("hidden");
+    haptic(10);
+    toast("↩️ Annullato");
+  };
+  if (n) {
+    batch.commit().catch((e) => { console.error(e); toast("Errore: " + e.message); });  // offline: si salva appena torna la rete
+    burstFrom($("smartSend"), ["✨", "💖", "🛒", "🧺"]);
+    haptic(20);
+  }
+  showSmartResult(out, n ? undo : null);
+  const nowOnList = [...work.values()].reduce((a, w) => a + (w.cur.onList ? 1 : 0), 0) +
+    items.filter((i) => i.onList && !work.has(i.id) && !dels.has(i.id)).length + [...fresh.values()].filter((w) => w.cur.onList).length;
+  if (wasOnList && !nowOnList) setTimeout(celebrate, 300);   // spesa finita!
+}
+
+function showSmartResult(out, undo) {
+  const done = out.filter((o) => !o.skip).length;
+  const toList = [];
+  const rowsHtml = out.map((o) => {
+    const name = o.w ? o.w.cur.name : o.name || o.r.name;
+    const where = o.w ? placeOf(o.w.cur) : o.where;
+    const P = PLACES[where] || PLACES.frigo;
+    const id = o.w ? (o.w.isNew ? o.w.ref.id : o.w.it.id) : "";
+    const badges = o.skip ? badge(["muted", o.skip]) : o.del ? badge(["out", "🗑️ eliminato"]) : smartActs(o.r, o.inv, o.list).map(badge).join("");
+    if (id && (o.inv === "out" || o.inv === "low") && !o.w.cur.onList) toList.push(id);
+    const note = o.r.fuzzy ? `hai scritto «${esc(o.r.surf)}»` : o.w?.isNew ? "nuovo prodotto" : "";
+    return `<div class="sr-row${o.skip ? " skip" : ""}">
+      <span class="sr-e">${emojiFor(name, where)}</span>
+      <div class="sr-info"><b>${esc(name)}</b>${note ? `<small>${note}</small>` : ""}
+        <div class="sr-b">${badges}<span class="sr-pl">${P.icon} ${P.name}</span></div></div>
+      ${id && !o.del ? `<button type="button" class="icon-btn" data-sedit="${id}" aria-label="Correggi">✏️</button>` : ""}
+    </div>`;
+  }).join("");
+  $("smartRes").innerHTML = `
+    <div class="sr-h"><b>${done ? "✓ Fatto!" : "🤔 Niente da cambiare"}</b>
+      <span>${done ? `${done} prodott${done === 1 ? "o" : "i"}` : ""}</span>
+      ${undo ? `<button type="button" class="sr-undo" id="srUndo">↩️ Annulla</button>` : ""}
+      <button type="button" class="sr-x" id="srClose" aria-label="Chiudi">✕</button></div>
+    ${rowsHtml}
+    ${toList.length ? `<button type="button" class="btn wide" id="srList">🛒 Metti in lista anche ${toList.length === 1 ? "questo" : `questi ${toList.length}`}</button>` : ""}`;
+  $("smartRes").classList.remove("hidden");
+  $("smartRes").classList.remove("in"); void $("smartRes").offsetWidth; $("smartRes").classList.add("in");
+  $("srClose").onclick = () => $("smartRes").classList.add("hidden");
+  if (undo) $("srUndo").onclick = undo;
+  if (toList.length) $("srList").onclick = () => {
+    const undos = toList.map((id) => byId.get(id)).filter((it) => it && !it.onList).map((it) => addToList(it, 1));
+    $("srList").remove();
+    haptic(15);
+    toast(`🛒 ${undos.length} in lista`, { fn: () => undos.forEach((u) => u()) });
+  };
+}
+$("smartRes").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-sedit]");
+  if (!b) return;
+  const it = byId.get(b.dataset.sedit);
+  if (it) openEdit(it);
+});
+smartTabChanged();
 
 // ---------- Righe della spesa: tocco e scorrimento ----------
 function enableSwipe(listEl) {

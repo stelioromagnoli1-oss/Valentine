@@ -4,7 +4,7 @@
 
 const CIBO = {
   verdura: `
-Patate, Patate novelle, Patate dolci, Patate a pasta gialla, Patate a pasta bianca, Patate rosse,
+Verdura, Patate, Patate novelle, Patate dolci, Patate a pasta gialla, Patate a pasta bianca, Patate rosse,
 Cipolle, Cipolle bianche, Cipolle gialle, Cipolle rosse, Cipolle di Tropea, Cipollotti, Scalogno, Porri, Aglio,
 Carote, Sedano, Sedano rapa, Finocchi, Zucchine, Zucchine tonde, Fiori di zucca, Zucca, Zucca delica, Zucca butternut,
 Melanzane, Melanzane tonde, Peperoni, Peperoni rossi, Peperoni gialli, Peperoni verdi, Friggitelli, Peperoncino fresco,
@@ -22,7 +22,7 @@ Basilico, Prezzemolo, Rosmarino, Salvia, Timo, Origano, Origano secco, Menta, Ma
 Aneto, Coriandolo, Dragoncello, Finocchietto`,
 
   frutta: `
-Mele, Mele Golden, Mele Fuji, Mele Gala, Mele Pink Lady, Mele Granny Smith, Mele Renette, Mele Stark, Mele Melinda,
+Frutta, Mele, Mele Golden, Mele Fuji, Mele Gala, Mele Pink Lady, Mele Granny Smith, Mele Renette, Mele Stark, Mele Melinda,
 Pere, Pere Abate, Pere Williams, Pere Kaiser, Pere Conference, Banane, Arance, Arance rosse, Arance da spremuta,
 Arance tarocco, Mandarini, Clementine, Limoni, Lime, Pompelmi, Kiwi, Kiwi gold, Uva, Uva bianca, Uva nera, Uva rosa,
 Fragole, Lamponi, Mirtilli, More, Ribes, Frutti di bosco, Ciliegie, Albicocche, Pesche, Pesche noci, Pesche tabacchiere,
@@ -84,10 +84,10 @@ Ricotta, Ricotta di pecora, Ricotta salata, Mascarpone, Stracchino, Crescenza, R
 Formaggio spalmabile, Fiocchi di latte, Primo sale, Scamorza, Scamorza affumicata, Provola, Provola affumicata,
 Provolone, Caciocavallo, Fontina, Asiago, Montasio, Emmental, Gruyère, Edamer, Gouda, Taleggio, Gorgonzola,
 Gorgonzola dolce, Gorgonzola piccante, Brie, Camembert, Feta, Halloumi, Sottilette, Fette di formaggio, Squacquerone,
-Quartirolo, Caprino, Tomino, Castelmagno, Bitto, Cheddar`,
+Quartirolo, Caprino, Tomino, Castelmagno, Bitto, Cheddar, Formaggio`,
 
   salumi: `
-Prosciutto cotto, Prosciutto crudo, Prosciutto di Parma, Prosciutto San Daniele, Speck, Bresaola, Mortadella,
+Affettati, Salumi, Prosciutto cotto, Prosciutto crudo, Prosciutto di Parma, Prosciutto San Daniele, Speck, Bresaola, Mortadella,
 Salame, Salame Milano, Salame Napoli, Salame piccante, Salamino, Spianata, Coppa, Capocollo, Lonza, Pancetta,
 Pancetta a cubetti, Pancetta affumicata, Guanciale, Lardo, Fesa di tacchino, Petto di pollo a fette, Porchetta,
 Cotechino, Zampone, Wurstel, Wurstel di pollo, Nduja, Culatello, Strutto`,
@@ -216,11 +216,10 @@ const parse = (txt, place, cat) =>
 
 // Dove va ogni categoria di cibo (le altre vanno in dispensa)
 const FRIGO_CATS = new Set(["verdura", "erbe", "frutta", "latticini", "formaggi", "salumi", "carne", "pesce", "surgelati"]);
-// eccezioni: patate e cipolle stanno in dispensa, la pasta fresca e gli impasti pronti in frigo
-const TO_DISPENSA = /^(patat|cipolle|aglio|scalogn|banan)/i;
+// eccezioni: la pasta fresca e gli impasti pronti vanno in frigo (frutta e verdura stanno tutte in frigo)
 const TO_FRIGO = /^(pasta fresca|gnocchi\b|tortellin|tortellon|ravioli|cappellett|agnolotti|pasta sfoglia|pasta brisé|pasta frolla|pasta per pizza|base per pizza|pasta fillo|gelat[oi]\b|ghiaccioli|coni gelato|budino|panna cotta|tiramisù|hummus|tofu|tempeh|seitan|burger vegetale|guacamole|salsa yogurt|spremuta|centrifugato|smoothie)/i;
 const foodPlace = (name, cat) => {
-  if (FRIGO_CATS.has(cat)) return TO_DISPENSA.test(name) ? "dispensa" : "frigo";
+  if (FRIGO_CATS.has(cat)) return "frigo";
   return TO_FRIGO.test(name) ? "frigo" : "dispensa";
 };
 
